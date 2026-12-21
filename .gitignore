@@ -1,0 +1,20 @@
+# Godot 4
+.godot/
+*.translation
+
+# Import and export artifacts
+.import/
+export.cfg
+export_presets.cfg
+
+# Local editor and build output
+.mono/
+data_*/
+mono_crash.*.json
+android/
+
+# OS junk
+.DS_Store
+Thumbs.db
+*~
+*.tmp

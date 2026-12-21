@@ -1,0 +1,35 @@
+# Tasks
+
+Statuses are `todo`, `doing`, and `done`.
+
+New work uses a branch named `<tag>/<short-name>`. The tag matches the ticket tag: `code`, `data`, `lore`, or `review`. When a status changes, update this file in the same change.
+
+## Phase 0 — Foundation
+
+Tickets landed by the initial commit are `done`. Enemy rows in `data/enemies.csv` are locked. `attack_speed` is seconds between attacks.
+
+- **P0-LORE-GDD** — [LORE] Write the game design doc. Status: `done`. Branch: `lore/gdd`.
+- **P0-LORE-ZONES** — [LORE] Write the Zone 1 spec. Status: `done`. Branch: `lore/zone-1-spec`.
+- **P0-DATA-STARTER** — [DATA] Seed Zone 1 enemies and the Ranger skill bar. Status: `done`. Branch: `data/starter-kit`.
+- **P0-CODE-SKELETON** — [CODE] Add the Godot 4 project skeleton. Status: `done`. Branch: `code/godot-skeleton`.
+- **P0-REVIEW-ZONE-LAYOUT** — [REVIEW] Confirm the Zone 1 name and the southwest camp-versus-portal placement. Status: `todo`. Branch: `review/zone-1-layout`.
+
+## Phase 1 — Playable slice
+
+- **P1-CODE-CONTROLLER** — [CODE] Third-person mouse-and-keyboard controller. Status: `todo`. Branch: `code/third-person-controller`.
+- **P1-CODE-SKILLS** — [CODE] Load the action bar from `data/skills.json`. Status: `todo`. Branch: `code/skill-loader`.
+- **P1-CODE-SPAWNS** — [CODE] Spawn enemies from `data/enemies.csv`. Status: `todo`. Branch: `code/enemy-spawns`.
+- **P1-CODE-SHADE** — [CODE] Tree-shade volumes that set `in_tree_shade` for Nature's Repose. Status: `todo`. Branch: `code/tree-shade`.
+- **P1-CODE-CAMP** — [CODE] Safe Haven campfire, First Quest NPC, Wagon Vendor, and Guard, including the camp leash reset. Status: `todo`. Branch: `code/safe-haven`.
+- **P1-CODE-STALKER** — [CODE] Cliff Stalker patrol from the northeast to the overlook, pause to survey the valley, and return. Status: `todo`. Branch: `code/cliff-stalker-patrol`.
+- **P1-DATA-ENCOUNTERS** — [DATA] Zone 1 encounter counts and placements. Status: `todo`. Branch: `data/encounter-counts`.
+- **P1-LORE-QUEST** — [LORE] First-quest lines. Status: `todo`. Branch: `lore/first-quest`.
+- **P1-REVIEW-COMBAT** — [REVIEW] Playtest combat and the shade heal. Status: `todo`. Branch: `review/combat-playtest`.
+
+## Phase 2 — Zone 1 exits
+
+- **P2-CODE-PORTALS** — [CODE] Three locked portals: Low Lands (southeast), Goblin Camp (southwest edge), and Lake (northeast). No destination loaded. Status: `todo`. Branch: `code/locked-portals`.
+- **P2-CODE-VENDOR** — [CODE] Wagon Vendor inventory. Status: `todo`. Branch: `code/wagon-vendor`.
+- **P2-DATA-STOCK** — [DATA] Gold and potion stock, including the Health Potion price. That price is not in the starter kit. Status: `todo`. Branch: `data/potion-stock`.
+- **P2-LORE-PORTALS** — [LORE] Portal tease lines. Status: `todo`. Branch: `lore/portal-tease`.
+- **P2-REVIEW-SLICE** — [REVIEW] Zone 1 vertical-slice pass. Status: `todo`. Branch: `review/vertical-slice`.

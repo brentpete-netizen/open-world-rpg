@@ -1,0 +1,46 @@
+[
+  {
+    "id": "spear_jab",
+    "slot": 1,
+    "name": "Spear Jab",
+    "type": "melee_auto_attack",
+    "range_m": 2.5,
+    "damage": 12,
+    "cooldown_s": 1.4,
+    "resource_cost": 0,
+    "description": "Fast melee thrust. Toggles continuous auto-attack while in range."
+  },
+  {
+    "id": "thrown_spear",
+    "slot": 2,
+    "name": "Thrown Spear",
+    "type": "ranged_pull",
+    "range_m": 20.0,
+    "damage": 16,
+    "cooldown_s": 6.0,
+    "resource_cost": 10,
+    "description": "Hurls a spear to damage and pull a distant target."
+  },
+  {
+    "id": "natures_repose",
+    "slot": 3,
+    "name": "Nature's Repose",
+    "type": "buff_conditional_heal",
+    "range_m": 0.0,
+    "heal_per_tick": 4,
+    "tick_interval_s": 1.5,
+    "duration_s": 15.0,
+    "cooldown_s": 20.0,
+    "condition": "in_tree_shade",
+    "description": "Grants steady HP recovery while standing under the shade of a tree."
+  },
+  {
+    "id": "health_potion",
+    "slot": 4,
+    "name": "Health Potion",
+    "type": "consumable_heal",
+    "heal_amount": 40,
+    "cooldown_s": 15.0,
+    "description": "Restores 40 HP immediately."
+  }
+]
