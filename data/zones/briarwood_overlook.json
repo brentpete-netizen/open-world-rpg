@@ -1,0 +1,157 @@
+{
+  "id": "briarwood_overlook",
+  "size_m": [250, 250],
+  "spawn": {
+    "position": [-72, 0.45, 78],
+    "yaw_deg": -45
+  },
+  "volumes": [
+    {
+      "id": "ground",
+      "position": [0, -0.5, 0],
+      "size": [250, 1, 250],
+      "color": "#6b8f71",
+      "collision": true
+    },
+    {
+      "id": "safe_haven",
+      "position": [-72, 0.08, 78],
+      "size": [28, 0.16, 28],
+      "color": "#c4a574",
+      "collision": false,
+      "label": "Safe Haven"
+    },
+    {
+      "id": "campfire",
+      "position": [-64, 0.7, 70],
+      "size": [1.4, 1.2, 1.4],
+      "color": "#e07a3d",
+      "collision": false,
+      "label": "Campfire"
+    },
+    {
+      "id": "pine_forest",
+      "position": [0, 5, -5],
+      "size": [56, 10, 56],
+      "color": "#2f6b45",
+      "collision": true,
+      "label": "Pine Forest"
+    },
+    {
+      "id": "stream",
+      "position": [0, 0.08, 50],
+      "size": [200, 0.12, 10],
+      "color": "#4aa3c7",
+      "collision": false,
+      "label": "Stream"
+    },
+    {
+      "id": "strawberry_fields",
+      "position": [15, 0.1, 88],
+      "size": [90, 0.16, 36],
+      "color": "#c4454a",
+      "collision": false,
+      "label": "Strawberry Fields"
+    },
+    {
+      "id": "hill_west",
+      "position": [-48, 4, -78],
+      "size": [64, 8, 50],
+      "color": "#8d8f86",
+      "collision": true,
+      "label": "Hills"
+    },
+    {
+      "id": "hill_east",
+      "position": [48, 5, -72],
+      "size": [64, 10, 56],
+      "color": "#7e8680",
+      "collision": true
+    },
+    {
+      "id": "wildlife_path",
+      "position": [0, 0.1, -70],
+      "size": [14, 0.12, 80],
+      "color": "#a08b5c",
+      "collision": false,
+      "label": "Wildlife Path"
+    },
+    {
+      "id": "wolf_den_back",
+      "position": [0, 3, -118],
+      "size": [16, 6, 4],
+      "color": "#3a3532",
+      "collision": true
+    },
+    {
+      "id": "wolf_den_west",
+      "position": [-8, 3, -110],
+      "size": [4, 6, 14],
+      "color": "#3a3532",
+      "collision": true
+    },
+    {
+      "id": "wolf_den_east",
+      "position": [8, 3, -110],
+      "size": [4, 6, 14],
+      "color": "#3a3532",
+      "collision": true
+    },
+    {
+      "id": "wolf_den_mouth",
+      "position": [0, 2.2, -104],
+      "size": [8, 3, 0.4],
+      "color": "#241f1c",
+      "collision": false,
+      "label": "Wolf Den"
+    },
+    {
+      "id": "cliff",
+      "position": [112, 7, 0],
+      "size": [26, 14, 160],
+      "color": "#7d736a",
+      "collision": true,
+      "label": "Rocky Cliff"
+    },
+    {
+      "id": "overlook",
+      "position": [86, 6.5, 8],
+      "size": [28, 1, 18],
+      "color": "#9a8b78",
+      "collision": true,
+      "label": "Overlook"
+    },
+    {
+      "id": "overlook_ramp",
+      "position": [64, 3.6, 8],
+      "size": [24, 0.8, 10],
+      "rotation_deg": [0, 0, 20],
+      "color": "#8f8170",
+      "collision": true
+    },
+    {
+      "id": "portal_goblin_camp",
+      "position": [-118, 3.5, 112],
+      "size": [1.6, 7, 8],
+      "color": "#6b4c9a",
+      "collision": true,
+      "label": "Goblin Camp"
+    },
+    {
+      "id": "portal_low_lands",
+      "position": [100, 3.5, 118],
+      "size": [8, 7, 1.6],
+      "color": "#6b4c9a",
+      "collision": true,
+      "label": "Low Lands"
+    },
+    {
+      "id": "portal_lake",
+      "position": [118, 3.5, -112],
+      "size": [1.6, 7, 8],
+      "color": "#6b4c9a",
+      "collision": true,
+      "label": "Lake"
+    }
+  ]
+}

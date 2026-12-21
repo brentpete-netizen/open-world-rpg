@@ -6,6 +6,8 @@ Visual vibe: cozy-but-dangerous sunlit wilderness. Pine forest in the center, ge
 
 Compass placement below is the layout. It is not a forced path the player must walk in order.
 
+Greybox axes: origin at the zone center, +X east, -Z north. Southwest is negative X and positive Z. Volumes and the camp spawn are in `data/zones/briarwood_overlook.json`.
+
 ## Points of interest
 
 ### Safe Haven (southwest)

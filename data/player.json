@@ -1,0 +1,11 @@
+{
+  "move_speed_mps": 5.0,
+  "jump_velocity": 4.5,
+  "gravity": 9.8,
+  "mouse_sensitivity": 0.0025,
+  "camera_distance_m": 6.0,
+  "camera_height_m": 1.7,
+  "camera_pitch_deg": -18.0,
+  "pitch_min_deg": -50.0,
+  "pitch_max_deg": 25.0
+}

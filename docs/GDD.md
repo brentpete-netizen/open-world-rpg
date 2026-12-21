@@ -32,6 +32,8 @@ Stats, prices, cooldowns, ranges, and enemy numbers are not hardcoded. They load
 
 - `data/enemies.csv` holds Briarwood Overlook enemies. `attack_speed` is seconds between attacks. A higher number is a slower swing. `leash_radius` is how far that enemy will chase from home.
 - `data/skills.json` is the ranger action bar, slots 1–4. The field `resource_cost` is stamina.
+- `data/player.json` holds walk speed, jump velocity, gravity, mouse sensitivity, and the camera boom. It does not hold max HP or the stamina pool.
+- `data/zones/briarwood_overlook.json` holds the greybox volumes and the camp spawn.
 
 Player max HP is not set. The stamina pool size is not set. Do not invent either number in code or in this document's tables. Add them to data when they are decided.
 

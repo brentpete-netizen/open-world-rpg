@@ -8,6 +8,8 @@ Never hardcode stats, prices, cooldowns, ranges, heal amounts, or enemy numbers 
 
 - Enemy rows live in `data/enemies.csv`.
 - Skills live in `data/skills.json`. `resource_cost` is stamina.
+- Locomotion and camera numbers live in `data/player.json`.
+- Zone blockout volumes and the player spawn live in `data/zones/`.
 - If a number is missing from data, add it to data. Do not invent a literal in code "for now."
 
 ## Zones stay separate from core systems
