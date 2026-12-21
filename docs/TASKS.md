@@ -12,7 +12,7 @@ Tickets landed by the initial commit are `done`. Enemy rows in `data/enemies.csv
 - **P0-LORE-ZONES** — [LORE] Write the Zone 1 spec. Status: `done`. Branch: `lore/zone-1-spec`.
 - **P0-DATA-STARTER** — [DATA] Seed Zone 1 enemies and the Ranger skill bar. Status: `done`. Branch: `data/starter-kit`.
 - **P0-CODE-SKELETON** — [CODE] Add the Godot 4 project skeleton. Status: `done`. Branch: `code/godot-skeleton`.
-- **P0-REVIEW-ZONE-LAYOUT** — [REVIEW] Confirm the Zone 1 name and the southwest camp-versus-portal placement. Status: `todo`. Branch: `review/zone-1-layout`.
+- **P0-REVIEW-ZONE-LAYOUT** — [REVIEW] Confirm the Zone 1 name and the southwest camp-versus-portal placement. Zone 1 is Briarwood Overlook. Safe Haven is inland; the Goblin Camp portal is on the southwest edge. Status: `done`. Branch: `review/zone-1-layout`.
 
 ## Phase 1 — Playable slice
 

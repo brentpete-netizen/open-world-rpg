@@ -1,8 +1,6 @@
-# Zone 1
+# Briarwood Overlook
 
-Proper name: TBD. Candidates: Briarwood Overlook, Strawberry Vale. This document calls it Zone 1 until a name is chosen.
-
-Size: about 250 m by 250 m.
+Zone 1. About 250 m by 250 m.
 
 Visual vibe: cozy-but-dangerous sunlit wilderness. Pine forest in the center, gentle hills to the north, stream-fed strawberry fields to the south, and a dramatic rocky cliff overlook to the east.
 
@@ -21,7 +19,7 @@ Player spawn camp.
 
 Enemies leash and reset if they are pulled here. That camp reset is separate from each enemy's `leash_radius` in `data/enemies.csv`. The camp is not a damage-immune bubble, and weapons are not forced to stay sheathed.
 
-The Goblin Camp portal is also in the southwest. The camp sits inland. The portal sits on the zone edge, outside the leash-reset camp. That split is a proposal until the Phase 0 review ticket accepts it.
+The Goblin Camp portal is on the southwest edge of the zone, outside the leash-reset camp. Safe Haven sits inland of that portal.
 
 ### Forested Area (center)
 
