@@ -41,10 +41,10 @@ blockout_path = "res://data/zones/briarwood_overlook.json"
 [node name="Hint" type="Label" parent="HintLayer"]
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 760.0
-offset_bottom = 48.0
+offset_right = 980.0
+offset_bottom = 72.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-text = "Click to look. WASD moves. Space jumps. Esc frees the mouse."
+text = "Click to look. WASD moves. Space jumps. Esc frees the mouse. Keys 1-4 use the skill bar."

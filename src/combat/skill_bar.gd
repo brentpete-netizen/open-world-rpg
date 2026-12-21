@@ -1,0 +1,148 @@
+extends CanvasLayer
+
+const SKILLS_PATH := "res://data/skills.json"
+const EXPECTED_IDS: Array[String] = [
+	"spear_jab",
+	"thrown_spear",
+	"natures_repose",
+	"health_potion",
+]
+
+var _skills: Array[Dictionary] = []
+var _cooldown_left: Array[float] = []
+var _auto_attack_on := false
+var _in_tree_shade := false
+var _slot_labels: Array[Label] = []
+var _detail: Label
+
+
+func _ready() -> void:
+	_skills = _load_skills()
+	_cooldown_left.resize(_skills.size())
+	_cooldown_left.fill(0.0)
+	_build_bar()
+
+
+func set_in_tree_shade(active: bool) -> void:
+	_in_tree_shade = active
+
+
+func _load_skills() -> Array[Dictionary]:
+	var file := FileAccess.open(SKILLS_PATH, FileAccess.READ)
+	if file == null:
+		push_error("Missing skills at %s" % SKILLS_PATH)
+		return []
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_ARRAY:
+		push_error("Skills data must be an array")
+		return []
+	var skills: Array[Dictionary] = []
+	var loaded_ids: Array[String] = []
+	for entry in parsed:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		skills.append(entry)
+		loaded_ids.append(str(entry.get("id", "")))
+	for expected_id in EXPECTED_IDS:
+		if expected_id not in loaded_ids:
+			push_error("Skill bar is missing %s" % expected_id)
+	skills.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("slot", 0)) < int(b.get("slot", 0))
+	)
+	return skills
+
+
+func _build_bar() -> void:
+	var root := MarginContainer.new()
+	root.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	root.offset_top = -132.0
+	root.offset_bottom = -16.0
+	add_child(root)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	root.add_child(column)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	column.add_child(row)
+	for _skill in _skills:
+		var panel := PanelContainer.new()
+		panel.custom_minimum_size = Vector2(168, 72)
+		var label := Label.new()
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		panel.add_child(label)
+		row.add_child(panel)
+		_slot_labels.append(label)
+	_detail = Label.new()
+	_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_detail)
+	_refresh()
+
+
+func _process(delta: float) -> void:
+	var changed := false
+	for i in _cooldown_left.size():
+		if _cooldown_left[i] > 0.0:
+			_cooldown_left[i] = maxf(_cooldown_left[i] - delta, 0.0)
+			changed = true
+	if changed:
+		_refresh()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	for i in _skills.size():
+		var action := "skill_%d" % int(_skills[i]["slot"])
+		if event.is_action_pressed(action):
+			_activate(i)
+			get_viewport().set_input_as_handled()
+			return
+
+
+func _activate(index: int) -> void:
+	if _cooldown_left[index] > 0.0:
+		return
+	var skill := _skills[index]
+	var skill_type := str(skill.get("type", ""))
+	match skill_type:
+		"melee_auto_attack":
+			_auto_attack_on = not _auto_attack_on
+			if _auto_attack_on:
+				_detail.text = "%s on. No target, so it deals no damage." % skill["name"]
+			else:
+				_detail.text = "%s off." % skill["name"]
+		"ranged_pull":
+			_cooldown_left[index] = float(skill["cooldown_s"])
+			_detail.text = "%s costs %s stamina. No pool is set, so nothing is spent." % [
+				skill["name"], skill["resource_cost"]
+			]
+		"buff_conditional_heal":
+			_cooldown_left[index] = float(skill["cooldown_s"])
+			var condition := str(skill.get("condition", ""))
+			if condition == "in_tree_shade" and not _in_tree_shade:
+				_detail.text = "%s needs tree shade, so the heal does not tick." % skill["name"]
+			else:
+				_detail.text = "%s is active." % skill["name"]
+		"consumable_heal":
+			_cooldown_left[index] = float(skill["cooldown_s"])
+			_detail.text = "%s would restore %s HP. Max HP is unset, so HP does not change." % [
+				skill["name"], skill["heal_amount"]
+			]
+		_:
+			_cooldown_left[index] = float(skill.get("cooldown_s", 0.0))
+			_detail.text = "%s is ready." % skill["name"]
+	_refresh()
+
+
+func _refresh() -> void:
+	for i in _skills.size():
+		var skill := _skills[i]
+		var line := "%s  %s" % [skill["slot"], skill["name"]]
+		if str(skill.get("type", "")) == "melee_auto_attack":
+			line += "\n" + ("ON" if _auto_attack_on else "OFF")
+		elif _cooldown_left[i] > 0.0:
+			line += "\n%.1f s" % _cooldown_left[i]
+		else:
+			line += "\nReady"
+		_slot_labels[i].text = line

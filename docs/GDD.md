@@ -12,6 +12,7 @@ A single-player ranger moves through a small sunlit wilderness, hunting wildlife
 - PC and Mac.
 - Mouse and keyboard.
 - Real-time combat. Spear Jab toggles a continuous melee auto-attack while a hostile is in range.
+- Keys 1–4 use the action bar loaded from `data/skills.json`.
 - Camera: third-person follow.
 
 ## Presentation
@@ -22,7 +23,7 @@ Briarwood Overlook should feel cozy and dangerous at the same time: pine forest 
 
 ## Engine
 
-Godot 4 with GDScript. Scripts belong in `src/`. The Godot project root is this repository, so `data/` and `art/` import as `res://data` and `res://art`. `docs/` is excluded from the import.
+Godot 4.8 Standard with GDScript. Scripts belong in `src/`. The Godot project root is this repository, so `data/` and `art/` import as `res://data` and `res://art`. `docs/` is excluded from the import.
 
 Zones do not fork core systems. Movement, camera, combat, inventory, interaction, and save stay zone-agnostic. A zone contributes scenes, encounters, and data.
 
@@ -48,7 +49,9 @@ Player max HP is not set. The stamina pool size is not set. Do not invent either
 | 3 | Nature's Repose | `buff_conditional_heal` | 15 s buff. Heals 4 HP every 1.5 s. 20 s cooldown. Ticks only while `in_tree_shade` is true. |
 | 4 | Health Potion | `consumable_heal` | Restores 40 HP immediately. 15 s cooldown. |
 
-Nature's Repose uses authored shade triggers under the pines in the center of Briarwood Overlook.
+Nature's Repose uses authored shade triggers under the pines in the center of Briarwood Overlook. Those volumes are not in the greybox yet, so `in_tree_shade` stays false and the heal does not tick.
+
+The action bar reads `data/skills.json` and does not invent a target, a stamina pool, or max HP. Spear Jab toggles on and off and deals no damage. Thrown Spear shows its stamina cost and spends nothing. The Health Potion shows its heal and leaves HP unchanged.
 
 The Health Potion lives in two files. `data/skills.json` is the action-bar use: slot 4, heal 40, cooldown 15 s. `data/items.json` is the stack the wagon sells: heal 40, 10 copper, `vendor_stock`. The heal amounts match. Price and stock stay on the item.
 
