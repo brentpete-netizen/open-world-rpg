@@ -1,0 +1,53 @@
+[
+  {
+    "id": "wooden_spear",
+    "name": "Weathered Hunting Spear",
+    "type": "weapon",
+    "slot": "main_hand",
+    "damage_bonus": 0,
+    "value_copper": 5,
+    "description": "A reliable ash-wood spear. Well-worn, but balanced for thrusting or throwing."
+  },
+  {
+    "id": "iron_tipped_spear",
+    "name": "Iron-Tipped Spear",
+    "type": "weapon",
+    "slot": "main_hand",
+    "damage_bonus": 3,
+    "value_copper": 35,
+    "description": "Forged with a sharp iron head. Deals noticeably more damage than wood alone."
+  },
+  {
+    "id": "travelers_cloak",
+    "name": "Traveler's Cloak",
+    "type": "armor",
+    "slot": "back",
+    "max_hp_bonus": 15,
+    "value_copper": 30,
+    "vendor_stock": true,
+    "description": "Heavy woven wool that keeps out the chill and cushions a stray claw."
+  },
+  {
+    "id": "health_potion",
+    "name": "Health Potion",
+    "type": "consumable",
+    "heal_amount": 40,
+    "value_copper": 10,
+    "vendor_stock": true,
+    "description": "A bitter herbal draught that restores 40 HP."
+  },
+  {
+    "id": "badger_pelt",
+    "name": "Badger Pelt",
+    "type": "loot_quest",
+    "value_copper": 6,
+    "description": "Thick, striped fur from a Field Badger. Useful for quests or trade."
+  },
+  {
+    "id": "wolf_pelt",
+    "name": "Timber Wolf Pelt",
+    "type": "loot",
+    "value_copper": 12,
+    "description": "Coarse grey fur. The Wagon Vendor pays decent copper for these."
+  }
+]

@@ -30,6 +30,7 @@ Tickets landed by the initial commit are `done`. Enemy rows in `data/enemies.csv
 
 - **P2-CODE-PORTALS** — [CODE] Three locked portals: Low Lands (southeast), Goblin Camp (southwest edge), and Lake (northeast). No destination loaded. Status: `todo`. Branch: `code/locked-portals`.
 - **P2-CODE-VENDOR** — [CODE] Wagon Vendor inventory. Status: `todo`. Branch: `code/wagon-vendor`.
-- **P2-DATA-STOCK** — [DATA] Gold and potion stock, including the Health Potion price. That price is not in the starter kit. Status: `todo`. Branch: `data/potion-stock`.
+- **P2-DATA-ITEMS** — [DATA] Item catalog: spears, Traveler's Cloak, Health Potion price, and pelts. Status: `done`. Branch: `data/item-catalog`.
+- **P2-DATA-STOCK** — [DATA] Starting copper, and how many Health Potions and Traveler's Cloaks the wagon carries. The Health Potion price is 10 copper in `data/items.json`. Status: `todo`. Branch: `data/potion-stock`.
 - **P2-LORE-PORTALS** — [LORE] Portal tease lines. Status: `todo`. Branch: `lore/portal-tease`.
 - **P2-REVIEW-SLICE** — [REVIEW] Zone 1 vertical-slice pass. Status: `todo`. Branch: `review/vertical-slice`.

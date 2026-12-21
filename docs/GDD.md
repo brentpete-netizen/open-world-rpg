@@ -32,6 +32,7 @@ Stats, prices, cooldowns, ranges, and enemy numbers are not hardcoded. They load
 
 - `data/enemies.csv` holds Briarwood Overlook enemies. `attack_speed` is seconds between attacks. A higher number is a slower swing. `leash_radius` is how far that enemy will chase from home.
 - `data/skills.json` is the ranger action bar, slots 1–4. The field `resource_cost` is stamina.
+- `data/items.json` is the item catalog. `value_copper` is the price in copper.
 - `data/player.json` holds walk speed, jump velocity, gravity, mouse sensitivity, and the camera boom. It does not hold max HP or the stamina pool.
 - `data/zones/briarwood_overlook.json` holds the greybox volumes and the camp spawn.
 
@@ -48,7 +49,17 @@ Player max HP is not set. The stamina pool size is not set. Do not invent either
 
 Nature's Repose uses authored shade triggers under the pines in the center of Briarwood Overlook.
 
-The Health Potion has no price in `data/skills.json`. The Wagon Vendor sells it. The price is a later data ticket, not a number to guess here.
+The Health Potion lives in two files. `data/skills.json` is the action-bar use: slot 4, heal 40, cooldown 15 s. `data/items.json` is the stack the wagon sells: heal 40, 10 copper, `vendor_stock`. The heal amounts match. Price and stock stay on the item.
+
+## Gear and copper
+
+The starter weapon is the Weathered Hunting Spear (`wooden_spear`). It is held in `main_hand`. Its `damage_bonus` is 0, so Spear Jab stays 12 and Thrown Spear stays 16. `damage_bonus` adds to both of those skills while that spear is equipped. The Iron-Tipped Spear adds 3. Neither spear has `vendor_stock`, so the wagon does not sell them. The iron spear has no seller and no drop yet.
+
+The Traveler's Cloak is `back` armor with `max_hp_bonus` 15. The wagon sells it for 30 copper. Player max HP is still unset, so the bonus is stored and not applied.
+
+`value_copper` is the price. The wagon sells items marked `vendor_stock` at that price. It pays that price for a Badger Pelt (6) and a Timber Wolf Pelt (12). There is no separate sell rate. Starting copper is still unset.
+
+The Badger Pelt is quest loot (`loot_quest`). The Timber Wolf Pelt is trade loot (`loot`). The catalog does not say which enemy drops them. The first-quest stub is unchanged.
 
 ## Safe Haven
 
@@ -65,5 +76,5 @@ The Cliff Stalker is a landmark, not the first quest kill. It patrols from the n
 ## What this version does not include
 
 - Player max HP and stamina pool size.
-- Health Potion price and starting gold.
+- Starting copper, and how many potions and cloaks the wagon carries.
 - Loaded destinations for the Low Lands, Goblin Camp, and Lake portals. Those exits stay locked through Phase 2.
