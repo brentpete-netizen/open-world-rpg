@@ -33,6 +33,7 @@ Stats, prices, cooldowns, ranges, and enemy numbers are not hardcoded. They load
 - `data/enemies.csv` holds Briarwood Overlook enemies. `attack_speed` is seconds between attacks. A higher number is a slower swing. `leash_radius` is how far that enemy will chase from home.
 - `data/skills.json` is the ranger action bar, slots 1–4. The field `resource_cost` is stamina.
 - `data/items.json` is the item catalog. `value_copper` is the price in copper.
+- `data/quests.json` holds objectives, rewards, level gates, and spoken lines.
 - `data/player.json` holds walk speed, jump velocity, gravity, mouse sensitivity, and the camera boom. It does not hold max HP or the stamina pool.
 - `data/zones/briarwood_overlook.json` holds the greybox volumes and the camp spawn.
 
@@ -53,13 +54,20 @@ The Health Potion lives in two files. `data/skills.json` is the action-bar use: 
 
 ## Gear and copper
 
-The starter weapon is the Weathered Hunting Spear (`wooden_spear`). It is held in `main_hand`. Its `damage_bonus` is 0, so Spear Jab stays 12 and Thrown Spear stays 16. `damage_bonus` adds to both of those skills while that spear is equipped. The Iron-Tipped Spear adds 3. Neither spear has `vendor_stock`, so the wagon does not sell them. The iron spear has no seller and no drop yet.
+The starter weapon is the Weathered Hunting Spear (`wooden_spear`). It is held in `main_hand`. Its `damage_bonus` is 0, so Spear Jab stays 12 and Thrown Spear stays 16. `damage_bonus` adds to both of those skills while that spear is equipped. The Iron-Tipped Spear adds 3. Neither spear has `vendor_stock`, so the wagon does not sell them. The iron spear is the reward for **Pests in the Berries**.
 
 The Traveler's Cloak is `back` armor with `max_hp_bonus` 15. The wagon sells it for 30 copper. Player max HP is still unset, so the bonus is stored and not applied.
 
 `value_copper` is the price. The wagon sells items marked `vendor_stock` at that price. It pays that price for a Badger Pelt (6) and a Timber Wolf Pelt (12). There is no separate sell rate. Starting copper is still unset.
 
-The Badger Pelt is quest loot (`loot_quest`). The Timber Wolf Pelt is trade loot (`loot`). The catalog does not say which enemy drops them. The first-quest stub is unchanged.
+The Badger Pelt is quest loot (`loot_quest`). A `collect_from_kill` objective grants one of its `item_id` each time `target_enemy_id` dies. **Pests in the Berries** grants one Badger Pelt per Field Badger (`badger_01`) until 3 are turned in. The Timber Wolf Pelt is trade loot (`loot`) and still has no drop.
+
+## Quests
+
+Both quests are given by `first_quest_npc` at Safe Haven. Spoken lines stay in `data/quests.json`. There is no player level curve yet, so `min_level` is stored and not enforced in this pass. `rewards.xp` and `rewards.copper` are payouts. Each entry in `rewards.item_ids` grants one item, so two `health_potion` entries grant two potions.
+
+- **Pests in the Berries** (`q_strawberry_badgers`), minimum level 1. Collect 3 Badger Pelts from Field Badgers across the stream. Rewards 50 XP, 15 copper, and the Iron-Tipped Spear.
+- **The Den in the Hills** (`q_wolf_den`), minimum level 3, after Pests in the Berries is complete. Kill the Den Mother (`wolf_alpha`) once. Rewards 150 XP, 40 copper, and two Health Potions. The Cliff Stalker stays off this quest. The offer line points the ranger at pine shade if the wolves swarm.
 
 ## Safe Haven
 

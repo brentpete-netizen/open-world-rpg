@@ -55,6 +55,9 @@ Locked and blocked through Phase 2. They are visible. No destination is loaded.
 | Southwest | Goblin Camp | Future zone, on the edge outside Safe Haven |
 | Northeast | Lake | Future zone |
 
-## First quest stub
+## Quests
 
-The First Quest NPC sends the ranger to push Field Badgers out of the strawberry rows. Wolves and the Den Mother are the road beyond that. The overlook is a warning, not an objective. Spoken lines are a later lore ticket.
+Spoken lines, counts, and rewards are in `data/quests.json`. The First Quest NPC at Safe Haven gives both.
+
+- **Pests in the Berries.** Field Badgers in the strawberry fields, across the stream. Bring back 3 pelts.
+- **The Den in the Hills.** After the berry quest. Follow the wildlife path north and kill the Den Mother. The overlook and the Cliff Stalker stay a warning, not an objective.

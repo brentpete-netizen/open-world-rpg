@@ -23,7 +23,7 @@ Tickets landed by the initial commit are `done`. Enemy rows in `data/enemies.csv
 - **P1-CODE-CAMP** — [CODE] Safe Haven campfire, First Quest NPC, Wagon Vendor, and Guard, including the camp leash reset. Status: `todo`. Branch: `code/safe-haven`.
 - **P1-CODE-STALKER** — [CODE] Cliff Stalker patrol from the northeast to the overlook, pause to survey the valley, and return. Status: `todo`. Branch: `code/cliff-stalker-patrol`.
 - **P1-DATA-ENCOUNTERS** — [DATA] Zone 1 encounter counts and placements. Status: `todo`. Branch: `data/encounter-counts`.
-- **P1-LORE-QUEST** — [LORE] First-quest lines. Status: `todo`. Branch: `lore/first-quest`.
+- **P1-LORE-QUEST** — [LORE] Quest lines for Pests in the Berries and The Den in the Hills, in `data/quests.json`. Status: `done`. Branch: `lore/first-quest`.
 - **P1-REVIEW-COMBAT** — [REVIEW] Playtest combat and the shade heal. Status: `todo`. Branch: `review/combat-playtest`.
 
 ## Phase 2 — Zone 1 exits

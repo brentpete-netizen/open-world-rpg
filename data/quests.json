@@ -1,0 +1,48 @@
+[
+  {
+    "id": "q_strawberry_badgers",
+    "title": "Pests in the Berries",
+    "giver_npc": "first_quest_npc",
+    "location": "safe_haven_camp",
+    "min_level": 1,
+    "objective": {
+      "type": "collect_from_kill",
+      "target_enemy_id": "badger_01",
+      "item_id": "badger_pelt",
+      "required_count": 3
+    },
+    "rewards": {
+      "xp": 50,
+      "copper": 15,
+      "item_ids": ["iron_tipped_spear"]
+    },
+    "dialogue": {
+      "offer": "Badgers have crossed the stream and are tearing up the strawberry fields. Clear out three of them and bring me their pelts—I've got a proper iron-tipped spear with your name on it.",
+      "in_progress": "Still hearing them rustling in the berry rows across the stream. Bring me three pelts when you're done.",
+      "complete": "That'll keep the harvest safe for another week. Take this spear—you'll need it if you head up toward the hills."
+    }
+  },
+  {
+    "id": "q_wolf_den",
+    "title": "The Den in the Hills",
+    "giver_npc": "first_quest_npc",
+    "location": "safe_haven_camp",
+    "min_level": 3,
+    "prerequisite_quest_id": "q_strawberry_badgers",
+    "objective": {
+      "type": "kill",
+      "target_enemy_id": "wolf_alpha",
+      "required_count": 1
+    },
+    "rewards": {
+      "xp": 150,
+      "copper": 40,
+      "item_ids": ["health_potion", "health_potion"]
+    },
+    "dialogue": {
+      "offer": "The Timber Wolves have grown bold along the wildlife path. Follow it north into the hills and take down the Den Mother. Use the pine shade to catch your breath if they swarm you.",
+      "in_progress": "The Den Mother waits at the mouth of the wolf den in the northern hills. Watch your flanks.",
+      "complete": "Well done, Ranger. The northern trail is safer now—though I'd still steer clear of whatever stalks that eastern cliff."
+    }
+  }
+]
