@@ -35,6 +35,11 @@ Tickets landed by the initial commit are `done`. `attack_speed` is seconds betwe
 - **P1-REVIEW-COMBAT** — [REVIEW] Playtest combat and the shade heal. Status: `todo`. Branch: `review/combat-playtest`.
 - **P1-CODE-ATMOSPHERE** — [CODE] Zone 1 day/night cycle, horizon fog, campfire night glow, and a HUD time-of-day label. Tunables live in `data/atmosphere.json`. Status: `done`. Branch: `code/zone1-atmosphere-and-models`.
 - **P1-CODE-MODELS** — [CODE] Swap Zone 1 greybox visuals for mapped `.glb`/`.gltf` models while keeping colliders, Area3D, SafeZone, and ShadeZone triggers. Missing slots stay greybox. Status: `done`. Branch: `code/zone1-atmosphere-and-models`.
+- **P1-CODE-TARGETING** — [CODE] Distant enemy targeting, a visible target marker, and the target name on the HUD. Status: `done`. Branch: `code/playtest-combat-zone-fixes`.
+- **P1-CODE-ATTACK-ANIM** — [CODE] Play the Ranger Throw clip on Spear Jab and Thrown Spear. Map Field Badgers to the fox stand-in. Status: `done`. Branch: `code/playtest-combat-zone-fixes`.
+- **P1-CODE-REGEN** — [CODE] Always-on HP recovery around 2 HP/s for levels 1-5, and Spear Jab stops when the encounter ends. Status: `done`. Branch: `code/playtest-combat-zone-fixes`.
+- **P1-CODE-CLIFF** — [CODE] Connect the cliff and den ramps, add cliff and den faces, and raise jump height. Status: `done`. Branch: `code/playtest-combat-zone-fixes`.
+- **P1-DATA-SPACING** — [DATA] Spread Zone 1 badger and wolf spawns across the fields, path, and hills. Status: `done`. Branch: `code/playtest-combat-zone-fixes`.
 
 ## Phase 2 — Zone 1 exits
 

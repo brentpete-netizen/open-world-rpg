@@ -4,5 +4,11 @@
   "enemy_gravity": 9.8,
   "kill_copper_min": 3,
   "kill_copper_max": 8,
-  "anim_move_threshold_mps": 0.15
+  "anim_move_threshold_mps": 0.15,
+  "target_pick_radius_m": 1.35,
+  "target_pick_height_m": 2.8,
+  "target_marker_radius_m": 0.85,
+  "target_marker_height_m": 0.06,
+  "target_marker_y_m": 0.05,
+  "target_marker_color": "#f0d36a"
 }

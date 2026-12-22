@@ -63,11 +63,29 @@ func is_dead() -> bool:
 
 
 func _process(delta: float) -> void:
-	if not _dead:
+	if _dead:
+		_death_left = maxf(_death_left - delta, 0.0)
+		if _death_left <= 0.0:
+			_finish_respawn()
 		return
-	_death_left = maxf(_death_left - delta, 0.0)
-	if _death_left <= 0.0:
-		_finish_respawn()
+	_tick_regen(delta)
+
+
+func hp_regen_per_s() -> float:
+	var table: Array = _player_data.get("hp_regen_per_s", [])
+	var index := level - int(_player_data.get("start_level", 1))
+	if index < 0 or index >= table.size():
+		return 0.0
+	return float(table[index])
+
+
+func _tick_regen(delta: float) -> void:
+	if hp >= max_hp:
+		return
+	var rate := hp_regen_per_s()
+	if rate <= 0.0:
+		return
+	heal(rate * delta)
 
 
 func item_def(item_id: String) -> Dictionary:

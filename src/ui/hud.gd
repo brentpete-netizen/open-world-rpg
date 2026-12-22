@@ -8,6 +8,7 @@ var _level_label: Label
 var _level_left := 0.0
 var _death_label: Label
 var _time_label: Label
+var _target_label: Label
 
 
 func _ready() -> void:
@@ -37,6 +38,7 @@ func _process(delta: float) -> void:
 		if _level_left <= 0.0:
 			_level_label.visible = false
 	_refresh_time()
+	_refresh_target()
 
 
 func _build() -> void:
@@ -115,6 +117,20 @@ func _build() -> void:
 	add_child(_time_label)
 	_refresh_time()
 
+	_target_label = Label.new()
+	_target_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_target_label.offset_left = -180
+	_target_label.offset_top = 104
+	_target_label.offset_right = 180
+	_target_label.offset_bottom = 132
+	_target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_target_label.add_theme_color_override("font_color", Color(1, 0.92, 0.55))
+	_target_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	_target_label.add_theme_constant_override("shadow_offset_x", 1)
+	_target_label.add_theme_constant_override("shadow_offset_y", 1)
+	add_child(_target_label)
+	_refresh_target()
+
 
 func _refresh() -> void:
 	var stats := _stats()
@@ -126,6 +142,8 @@ func _refresh() -> void:
 		_stats_label.text = "Level %s\nHP %s/%s\nCopper %s\n%s" % [
 			stats.level, int(stats.hp), int(stats.max_hp), stats.copper, xp_text
 		]
+		if stats.has_method("hp_regen_per_s"):
+			_stats_label.text += "\nRegen %.2f HP/s" % stats.hp_regen_per_s()
 	var quests := _quests()
 	if quests == null:
 		_quest_label.text = ""
@@ -162,6 +180,20 @@ func _on_toast(text: String) -> void:
 	_toast_label.visible = true
 	if stats != null:
 		_toast_left = stats.loot_toast_s()
+
+
+func _refresh_target() -> void:
+	if _target_label == null:
+		return
+	var player := get_parent()
+	if player == null:
+		_target_label.text = ""
+		return
+	var target = player.get("current_target")
+	if target == null or not is_instance_valid(target):
+		_target_label.text = ""
+		return
+	_target_label.text = "Target: %s" % str(target.get("display_name"))
 
 
 func _refresh_time() -> void:

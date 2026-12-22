@@ -1,6 +1,6 @@
 {
   "move_speed_mps": 5.0,
-  "jump_velocity": 4.5,
+  "jump_velocity": 5.8,
   "gravity": 9.8,
   "mouse_sensitivity": 0.0025,
   "camera_distance_m": 6.0,
@@ -24,6 +24,7 @@
   "loot_toast_s": 2.5,
   "anim_move_threshold_mps": 0.15,
   "death_overlay_s": 2.0,
+  "hp_regen_per_s": [2.0, 2.15, 2.3, 2.45, 2.6],
   "start_equipped": {
     "main_hand": "wooden_spear"
   },

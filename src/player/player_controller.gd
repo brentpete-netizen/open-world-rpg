@@ -196,7 +196,7 @@ func _stop_camera_return() -> void:
 
 func _on_died() -> void:
 	_yaw = rotation.y
-	current_target = null
+	clear_target()
 
 
 func remember_respawn(at: Vector3, yaw: float) -> void:
@@ -222,12 +222,39 @@ func _select_enemy_under_cursor(mouse_position: Vector2) -> void:
 	var origin := camera.project_ray_origin(mouse_position)
 	var normal := camera.project_ray_normal(mouse_position)
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + normal * camera.far)
+	query.collide_with_areas = true
+	query.collide_with_bodies = true
+	query.exclude = [get_rid()]
 	var hit := camera.get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
+		clear_target()
 		return
-	var collider := hit.collider as Node
-	if collider != null and collider.is_in_group("enemy"):
-		current_target = collider as Node3D
+	var enemy := _enemy_from(hit.collider as Node)
+	if enemy == null:
+		clear_target()
+		return
+	set_current_target(enemy)
+
+
+func set_current_target(enemy: Node3D) -> void:
+	if current_target != null and is_instance_valid(current_target) and current_target.has_method("set_targeted"):
+		current_target.set_targeted(false)
+	current_target = enemy
+	if current_target != null and current_target.has_method("set_targeted"):
+		current_target.set_targeted(true)
+
+
+func clear_target() -> void:
+	set_current_target(null)
+
+
+func _enemy_from(node: Node) -> Node3D:
+	var current := node
+	while current != null:
+		if current.is_in_group("enemy"):
+			return current as Node3D
+		current = current.get_parent()
+	return null
 
 
 func _physics_process(delta: float) -> void:

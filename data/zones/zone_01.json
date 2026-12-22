@@ -130,29 +130,143 @@
     {
       "id": "den_ramp",
       "shape": "ramp",
-      "from": [-55, 0.4, -60],
-      "to": [-78, 8, -90],
+      "from": [-58, 0.12, -50],
+      "to": [-82, 8.2, -85.4],
       "width": 8,
       "thickness": 1,
       "color": "#8d8f86"
     },
     {
+      "id": "den_landing",
+      "shape": "ramp",
+      "from": [-82, 8, -85.0],
+      "to": [-82, 8, -94],
+      "width": 8,
+      "thickness": 0.3,
+      "color": "#8d8f86"
+    },
+    {
+      "id": "den_face_north",
+      "shape": "box",
+      "position": [-85, 3, -104],
+      "size": [22, 6, 2],
+      "color": "#5c564e",
+      "collision": true
+    },
+    {
+      "id": "den_face_west",
+      "shape": "box",
+      "position": [-96, 3, -95],
+      "size": [2, 6, 18],
+      "color": "#5c564e",
+      "collision": true
+    },
+    {
+      "id": "den_face_east",
+      "shape": "box",
+      "position": [-74, 3, -95],
+      "size": [2, 6, 18],
+      "color": "#5c564e",
+      "collision": true
+    },
+    {
+      "id": "den_face_south_west",
+      "shape": "box",
+      "position": [-91, 3, -86],
+      "size": [10, 6, 2],
+      "color": "#5c564e",
+      "collision": true
+    },
+    {
+      "id": "den_face_south_east",
+      "shape": "box",
+      "position": [-76, 3, -86],
+      "size": [4, 6, 2],
+      "color": "#5c564e",
+      "collision": true
+    },
+    {
       "id": "overlook_platform",
       "shape": "box",
-      "position": [78, 11, -15],
-      "size": [55, 2, 120],
+      "position": [79.75, 11, -15],
+      "size": [51.5, 2, 120],
       "color": "#7d736a",
       "collision": true,
       "label": "Rocky Cliff Overlook"
     },
     {
+      "id": "overlook_platform_west_north",
+      "shape": "box",
+      "position": [52.25, 11, -29.5],
+      "size": [3.5, 2, 91],
+      "color": "#7d736a",
+      "collision": true
+    },
+    {
+      "id": "overlook_platform_west_south",
+      "shape": "box",
+      "position": [52.25, 11, 36.5],
+      "size": [3.5, 2, 17],
+      "color": "#7d736a",
+      "collision": true
+    },
+    {
       "id": "overlook_ramp",
       "shape": "ramp",
-      "from": [40, 0.4, 20],
-      "to": [60, 12, 10],
+      "from": [24, 0.12, 44],
+      "to": [50.4, 12.35, 22],
       "width": 8,
       "thickness": 1.2,
       "color": "#8f8170"
+    },
+    {
+      "id": "overlook_landing",
+      "shape": "ramp",
+      "from": [50.1, 12, 22],
+      "to": [58, 12, 22],
+      "width": 8,
+      "thickness": 0.3,
+      "color": "#8f8170"
+    },
+    {
+      "id": "overlook_face_east",
+      "shape": "box",
+      "position": [105.5, 5, -15],
+      "size": [2, 10, 120],
+      "color": "#6a6158",
+      "collision": true
+    },
+    {
+      "id": "overlook_face_north",
+      "shape": "box",
+      "position": [78, 5, -75],
+      "size": [55, 10, 2],
+      "color": "#6a6158",
+      "collision": true
+    },
+    {
+      "id": "overlook_face_south",
+      "shape": "box",
+      "position": [78, 5, 45],
+      "size": [55, 10, 2],
+      "color": "#6a6158",
+      "collision": true
+    },
+    {
+      "id": "overlook_face_west_north",
+      "shape": "box",
+      "position": [50.5, 5, -29.5],
+      "size": [2, 10, 91],
+      "color": "#6a6158",
+      "collision": true
+    },
+    {
+      "id": "overlook_face_west_south",
+      "shape": "box",
+      "position": [50.5, 5, 36.5],
+      "size": [2, 10, 17],
+      "color": "#6a6158",
+      "collision": true
     }
   ],
   "trees": [
@@ -194,53 +308,53 @@
   "spawns": [
     {
       "enemy_id": "badger_01",
-      "position": [-22, 1, 92],
-      "wander_radius": 6
+      "position": [-46, 1, 86],
+      "wander_radius": 7
     },
     {
       "enemy_id": "badger_01",
-      "position": [-8, 1, 98],
-      "wander_radius": 6
+      "position": [-20, 1, 92],
+      "wander_radius": 7
     },
     {
       "enemy_id": "badger_01",
-      "position": [-16, 1, 106],
-      "wander_radius": 6
+      "position": [8, 1, 100],
+      "wander_radius": 7
     },
     {
       "enemy_id": "badger_01",
-      "position": [-28, 1, 96],
-      "wander_radius": 6
+      "position": [-34, 1, 116],
+      "wander_radius": 7
     },
     {
       "enemy_id": "badger_01",
-      "position": [-4, 1, 104],
-      "wander_radius": 6
+      "position": [16, 1, 84],
+      "wander_radius": 7
     },
     {
       "enemy_id": "wolf_01",
-      "position": [-40, 1, -45],
-      "patrol": [[-40, 1, -45], [-48, 1, -58], [-32, 1, -52]]
+      "position": [-22, 1, -32],
+      "patrol": [[-22, 1, -32], [-34, 1, -48], [-10, 1, -42]]
     },
     {
       "enemy_id": "wolf_01",
-      "position": [-55, 2, -62],
-      "patrol": [[-55, 2, -62], [-62, 3, -74], [-48, 2, -68]]
+      "position": [8, 1, -52],
+      "patrol": [[8, 1, -52], [20, 1, -66], [-4, 1, -64]]
     },
     {
       "enemy_id": "wolf_01",
-      "position": [-28, 1, -36],
-      "patrol": [[-28, 1, -36], [-22, 1, -48], [-36, 1, -42]]
+      "position": [-64, 2, -54],
+      "patrol": [[-64, 2, -54], [-76, 2, -68], [-50, 2, -66]]
     },
     {
       "enemy_id": "wolf_01",
-      "position": [-62, 3, -78],
-      "patrol": [[-62, 3, -78], [-70, 4, -86], [-54, 3, -82]]
+      "position": [-40, 2, -78],
+      "patrol": [[-40, 2, -78], [-54, 3, -90], [-26, 2, -88]]
     },
     {
       "enemy_id": "wolf_01",
-      "position": [-46, 2, -50],
-      "patrol": [[-46, 2, -50], [-52, 2, -44], [-38, 1, -54]]
+      "position": [-68, 3, -88],
+      "patrol": [[-68, 3, -88], [-78, 4, -100], [-54, 3, -98]]
     },
     {
       "enemy_id": "wolf_alpha",

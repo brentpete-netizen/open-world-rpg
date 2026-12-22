@@ -8,7 +8,7 @@
     "damage": 12,
     "cooldown_s": 1.4,
     "resource_cost": 0,
-    "description": "Fast melee thrust. Toggles continuous auto-attack while in range."
+    "description": "Fast melee thrust. Toggles continuous auto-attack while a living hostile is targeted, and turns off when that encounter ends."
   },
   {
     "id": "thrown_spear",

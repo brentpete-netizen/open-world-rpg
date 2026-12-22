@@ -161,12 +161,14 @@ func _add_ramp(entry: Dictionary) -> void:
 	mesh.size = Vector3(width, thickness, length)
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.mesh = mesh
+	mesh_node.position = Vector3(0.0, -thickness * 0.5, 0.0)
 	mesh_node.material_override = _material(str(entry.get("color", "#888888")))
 	body.add_child(mesh_node)
 	var shape_node := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = mesh.size
 	shape_node.shape = shape
+	shape_node.position = mesh_node.position
 	body.add_child(shape_node)
 
 

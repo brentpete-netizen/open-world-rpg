@@ -33,6 +33,8 @@ var _attack_timer := 0.0
 var _flash := ""
 var _wander_target := Vector3.ZERO
 var _label: Label3D
+var _marker: MeshInstance3D
+var _combat: Dictionary = {}
 
 
 func configure(row: Dictionary, combat: Dictionary, spawn: Dictionary) -> void:
@@ -51,6 +53,7 @@ func configure(row: Dictionary, combat: Dictionary, spawn: Dictionary) -> void:
 	move_speed = float(combat["enemy_move_speed_mps"])
 	gravity_accel = float(combat["enemy_gravity"])
 	anim_move_threshold_mps = float(combat["anim_move_threshold_mps"])
+	_combat = combat
 	wander_radius = float(spawn.get("wander_radius", 0.0))
 	pause_s = float(spawn.get("pause_s", 0.0))
 	pause_index = int(spawn.get("pause_index", -1))
@@ -92,6 +95,8 @@ func _ready() -> void:
 	_label.pixel_size = 0.01
 	_label.outline_size = 8
 	add_child(_label)
+	_add_pick_body()
+	_add_marker()
 	_refresh_label()
 
 
@@ -230,7 +235,9 @@ func _die() -> void:
 		var quests := player.get_node_or_null("QuestLog")
 		if quests != null and quests.has_method("note_kill"):
 			quests.note_kill(enemy_id)
-		if player.get("current_target") == self:
+		if player.has_method("clear_target") and player.get("current_target") == self:
+			player.clear_target()
+		elif player.get("current_target") == self:
 			player.current_target = null
 	var spawner := get_parent()
 	queue_free()
@@ -327,6 +334,47 @@ func _play_attack_visual() -> void:
 	var visual := get_node_or_null("ActorVisual")
 	if visual != null and visual.has_method("play_attack"):
 		visual.play_attack()
+
+
+func set_targeted(active: bool) -> void:
+	if _marker != null:
+		_marker.visible = active
+
+
+func _add_pick_body() -> void:
+	var area := Area3D.new()
+	area.name = "TargetPick"
+	area.collision_layer = 1
+	area.collision_mask = 0
+	area.monitoring = false
+	area.monitorable = true
+	var shape_node := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = float(_combat["target_pick_radius_m"])
+	shape.height = float(_combat["target_pick_height_m"])
+	shape_node.shape = shape
+	shape_node.position = Vector3(0.0, shape.height * 0.5, 0.0)
+	area.add_child(shape_node)
+	add_child(area)
+
+
+func _add_marker() -> void:
+	_marker = MeshInstance3D.new()
+	_marker.name = "TargetMarker"
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = float(_combat["target_marker_radius_m"])
+	mesh.bottom_radius = mesh.top_radius
+	mesh.height = float(_combat["target_marker_height_m"])
+	_marker.mesh = mesh
+	_marker.position = Vector3(0.0, float(_combat["target_marker_y_m"]), 0.0)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color.html(str(_combat["target_marker_color"]))
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color.a = 0.7
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_marker.material_override = material
+	_marker.visible = false
+	add_child(_marker)
 
 
 func _vector3(values: Array) -> Vector3:

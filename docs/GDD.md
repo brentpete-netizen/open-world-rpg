@@ -11,10 +11,10 @@ A single-player ranger moves through a small sunlit wilderness, hunting wildlife
 - Single-player.
 - PC and Mac.
 - Mouse and keyboard.
-- Real-time combat. Spear Jab toggles a continuous melee auto-attack while a hostile is in range.
+- Real-time combat. Spear Jab toggles a continuous melee auto-attack while a hostile is targeted, and it turns off when that encounter ends.
 - Keys 1–4 use the action bar loaded from `data/skills.json`.
 - I opens the inventory. E interacts with a nearby NPC or the wagon.
-- Camera: third-person follow. Free cursor by default. Hold left-click to steer the walk direction. A quick left-click targets an enemy, or talks to an NPC or the wagon within interact range. Hold right-click to look around while movement stays on the saved heading. Release swings the camera back behind the character.
+- Camera: third-person follow. Free cursor by default. Hold left-click to steer the walk direction. A quick left-click targets an enemy, or talks to an NPC or the wagon within interact range. The current target shows a ground marker and its name on the HUD. Hold right-click to look around while movement stays on the saved heading. Release swings the camera back behind the character.
 
 ## Presentation
 
@@ -36,9 +36,9 @@ Stats, prices, cooldowns, ranges, and enemy numbers are not hardcoded. They load
 - `data/skills.json` is the ranger action bar, slots 1–4. The field `resource_cost` is stamina.
 - `data/items.json` is the item catalog. `value_copper` is the price in copper.
 - `data/quests.json` holds objectives, rewards, level gates, and spoken lines.
-- `data/player.json` holds walk speed, jump velocity, gravity, mouse sensitivity, the camera boom, the left-click steer threshold, the camera return time, interact range, starting level, starting max HP, starting copper, the level 1–5 XP table, the starting kit, and the death overlay time.
+- `data/player.json` holds walk speed, jump velocity, gravity, mouse sensitivity, the camera boom, the left-click steer threshold, the camera return time, interact range, starting level, starting max HP, starting copper, the level 1–5 XP table, the starting kit, the death overlay time, and `hp_regen_per_s` by level.
 - `data/loot.json` maps an enemy id to the item that enemy drops.
-- `data/combat.json` holds enemy attack range, move speed, gravity, and the copper dropped on a kill.
+- `data/combat.json` holds enemy attack range, move speed, gravity, the copper dropped on a kill, and the target pick and marker sizes.
 - `data/zones/zone_01.json` holds the Zone 1 greybox volumes, interact markers, the camp spawn, the campfire respawn point, and the enemy spawn rows.
 
 Level 1 max HP is 100. Starting copper is 0. The stamina pool size is not set. Do not invent the stamina pool in code or in this document's tables. Add it to data when it is decided.
@@ -47,12 +47,12 @@ Level 1 max HP is 100. Starting copper is 0. The stamina pool size is not set. D
 
 | Slot | Skill | Type | Effect |
 | --- | --- | --- | --- |
-| 1 | Spear Jab | `melee_auto_attack` | 12 damage, 2.5 m, 1.4 s cooldown, no stamina. Toggles continuous auto-attack while a hostile is in range. |
+| 1 | Spear Jab | `melee_auto_attack` | 12 damage, 2.5 m, 1.4 s cooldown, no stamina. Toggles continuous auto-attack while a living hostile is targeted. It turns off when that encounter ends. |
 | 2 | Thrown Spear | `ranged_pull` | 16 damage, 20 m, 6 s cooldown, 10 stamina. Damages and pulls a distant target. |
 | 3 | Nature's Repose | `buff_conditional_heal` | 15 s buff. Heals 4 HP every 1.5 s. 20 s cooldown. Ticks only while `in_tree_shade` is true. |
 | 4 | Health Potion | `consumable_heal` | Restores 40 HP immediately. 15 s cooldown. |
 
-Nature's Repose uses authored shade triggers under the pines in the center of Briarwood Overlook. The buff ticks only while `in_tree_shade` is true.
+Nature's Repose uses authored shade triggers under the pines in the center of Briarwood Overlook. The buff ticks only while `in_tree_shade` is true. The ranger also recovers HP over time at the `hp_regen_per_s` rate for the current level in `data/player.json`: 2.0 at level 1, rising to 2.6 at level 5.
 
 The action bar reads `data/skills.json`. Spear Jab and Thrown Spear damage the current target when it is in range. Damage is the skill damage plus base damage plus the equipped weapon's `damage_bonus`. Thrown Spear still spends no stamina, because the pool size is unset. Nature's Repose and the Health Potion change HP, up to max HP. A Health Potion is consumed from the bag.
 

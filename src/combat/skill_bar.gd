@@ -115,7 +115,10 @@ func _process(delta: float) -> void:
 			_repose = {}
 	var stats := _stats()
 	if _auto_attack_on and (stats == null or not stats.has_method("is_dead") or not stats.is_dead()):
-		_try_auto_attack()
+		if not _encounter_active():
+			_stop_auto_attack()
+		else:
+			_try_auto_attack()
 	if changed:
 		_refresh()
 
@@ -139,12 +142,14 @@ func _activate(index: int) -> void:
 	var skill_type := str(skill.get("type", ""))
 	match skill_type:
 		"melee_auto_attack":
-			_auto_attack_on = not _auto_attack_on
 			if _auto_attack_on:
+				_stop_auto_attack()
+			elif not _encounter_active():
+				_detail.text = "%s needs a living target." % skill["name"]
+			else:
+				_auto_attack_on = true
 				_detail.text = "%s on." % skill["name"]
 				_try_auto_attack()
-			else:
-				_detail.text = "%s off." % skill["name"]
 		"ranged_pull":
 			if not _hit_target(skill):
 				_detail.text = "%s needs a target in range." % skill["name"]
@@ -240,6 +245,29 @@ func _attack_damage(skill: Dictionary) -> float:
 	if stats == null:
 		return base
 	return stats.attack_damage(base)
+
+
+func _encounter_active() -> bool:
+	var target := _target()
+	if target == null:
+		return false
+	if target.get("hp") != null and float(target.get("hp")) <= 0.0:
+		return false
+	return true
+
+
+func _stop_auto_attack() -> void:
+	if not _auto_attack_on:
+		return
+	_auto_attack_on = false
+	var skill_name := ""
+	for skill in _skills:
+		if str(skill.get("type", "")) == "melee_auto_attack":
+			skill_name = str(skill.get("name", ""))
+			break
+	if not skill_name.is_empty():
+		_detail.text = "%s off." % skill_name
+	_refresh()
 
 
 func _target() -> Node3D:
