@@ -12,6 +12,9 @@ var _skills: Array[Dictionary] = []
 var _cooldown_left: Array[float] = []
 var _auto_attack_on := false
 var _in_tree_shade := false
+var _repose: Dictionary = {}
+var _repose_left := 0.0
+var _repose_tick := 0.0
 var _slot_labels: Array[Label] = []
 var _detail: Label
 
@@ -93,6 +96,17 @@ func _process(delta: float) -> void:
 		if _cooldown_left[i] > 0.0:
 			_cooldown_left[i] = maxf(_cooldown_left[i] - delta, 0.0)
 			changed = true
+	if _repose_left > 0.0:
+		_repose_left = maxf(_repose_left - delta, 0.0)
+		if _in_tree_shade and not _repose.is_empty():
+			_repose_tick -= delta
+			if _repose_tick <= 0.0:
+				_repose_tick = float(_repose["tick_interval_s"])
+				_detail.text = "%s restores %s HP. Max HP is unset, so HP does not change." % [
+					_repose["name"], _repose["heal_per_tick"]
+				]
+		if _repose_left <= 0.0:
+			_repose = {}
 	if changed:
 		_refresh()
 
@@ -125,6 +139,9 @@ func _activate(index: int) -> void:
 			]
 		"buff_conditional_heal":
 			_cooldown_left[index] = float(skill["cooldown_s"])
+			_repose = skill
+			_repose_left = float(skill["duration_s"])
+			_repose_tick = 0.0
 			var condition := str(skill.get("condition", ""))
 			if condition == "in_tree_shade" and not _in_tree_shade:
 				_detail.text = "%s needs tree shade, so the heal does not tick." % skill["name"]

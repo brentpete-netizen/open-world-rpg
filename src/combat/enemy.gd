@@ -1,0 +1,270 @@
+extends CharacterBody3D
+
+enum State { IDLE, PATROL, CHASE, ATTACK, LEASH }
+
+const ENEMIES_PATH := "res://data/enemies.csv"
+const COMBAT_PATH := "res://data/combat.json"
+
+var enemy_id := ""
+var display_name := ""
+var max_hp := 0.0
+var hp := 0.0
+var damage_amount := 0.0
+var attack_speed := 1.0
+var aggro_radius := 0.0
+var leash_radius := 0.0
+var behavior := ""
+var attack_range := 0.0
+var move_speed := 0.0
+var gravity_accel := 0.0
+var home := Vector3.ZERO
+var patrol_points: Array[Vector3] = []
+var wander_radius := 0.0
+var pause_s := 0.0
+var pause_index := -1
+var face_yaw_deg := 0.0
+var _state := State.IDLE
+var _patrol_index := 0
+var _wait := 0.0
+var _attack_timer := 0.0
+var _flash := ""
+var _wander_target := Vector3.ZERO
+var _label: Label3D
+
+
+func configure(row: Dictionary, combat: Dictionary, spawn: Dictionary) -> void:
+	enemy_id = str(row["id"])
+	display_name = str(row["name"])
+	max_hp = float(row["hp"])
+	hp = max_hp
+	damage_amount = float(row["damage"])
+	attack_speed = float(row["attack_speed"])
+	aggro_radius = float(row["aggro_radius"])
+	leash_radius = float(row["leash_radius"])
+	behavior = str(row["behavior"])
+	attack_range = float(combat["enemy_attack_range_m"])
+	move_speed = float(combat["enemy_move_speed_mps"])
+	gravity_accel = float(combat["enemy_gravity"])
+	wander_radius = float(spawn.get("wander_radius", 0.0))
+	pause_s = float(spawn.get("pause_s", 0.0))
+	pause_index = int(spawn.get("pause_index", -1))
+	face_yaw_deg = float(spawn.get("face_yaw_deg", 0.0))
+	for point in spawn.get("patrol", []):
+		patrol_points.append(_vector3(point))
+
+
+static func load_rows() -> Dictionary:
+	var text := FileAccess.get_file_as_string(ENEMIES_PATH)
+	var lines := text.replace("\r", "").split("\n", false)
+	var header := lines[0].split(",")
+	var rows := {}
+	for line_index in range(1, lines.size()):
+		var line := lines[line_index].strip_edges()
+		if line.is_empty():
+			continue
+		var cols := line.split(",")
+		var row := {}
+		for column in header.size():
+			row[header[column]] = cols[column]
+		rows[str(row["id"])] = row
+	return rows
+
+
+static func load_combat() -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(COMBAT_PATH))
+	return parsed
+
+
+func _ready() -> void:
+	add_to_group("enemy")
+	home = global_position
+	_wander_target = home
+	_label = Label3D.new()
+	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.position = Vector3(0, 2.2, 0)
+	_label.font_size = 48
+	_label.pixel_size = 0.01
+	_label.outline_size = 8
+	add_child(_label)
+	_refresh_label()
+
+
+func _physics_process(delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if _state != State.LEASH and _should_leash():
+		_begin_leash()
+	match _state:
+		State.IDLE:
+			_tick_idle(delta, player)
+		State.PATROL:
+			_tick_patrol(delta, player)
+		State.CHASE:
+			_tick_chase(player)
+		State.ATTACK:
+			_tick_attack(delta, player)
+		State.LEASH:
+			_tick_leash()
+	if not is_on_floor():
+		velocity.y -= gravity_accel * delta
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+	_refresh_label()
+
+
+func _should_leash() -> bool:
+	if global_position.distance_to(home) > leash_radius:
+		return true
+	return _inside_safe_zone()
+
+
+func _inside_safe_zone() -> bool:
+	for node in get_tree().get_nodes_in_group("safe_zone"):
+		var radius := float(node.get_meta("radius"))
+		if global_position.distance_to(node.global_position) <= radius:
+			return true
+	return false
+
+
+func _begin_leash() -> void:
+	_state = State.LEASH
+	hp = max_hp
+	_flash = ""
+	_wait = 0.0
+
+
+func _tick_idle(delta: float, player: Node3D) -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
+	if _player_distance(player) <= aggro_radius:
+		_state = State.CHASE
+		return
+	if behavior == "guard_den":
+		return
+	_wait -= delta
+	if _wait <= 0.0:
+		_state = State.PATROL
+
+
+func _tick_patrol(delta: float, player: Node3D) -> void:
+	if _player_distance(player) <= aggro_radius:
+		_state = State.CHASE
+		return
+	if _wait > 0.0:
+		_wait -= delta
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if behavior == "patrol_pause_overlook":
+			rotation.y = deg_to_rad(face_yaw_deg)
+		return
+	var destination := _next_patrol_point()
+	if _move_toward(destination):
+		_advance_patrol()
+
+
+func _tick_chase(player: Node3D) -> void:
+	if player == null:
+		_state = State.PATROL
+		return
+	var distance := _player_distance(player)
+	if distance <= attack_range:
+		_state = State.ATTACK
+		_attack_timer = 0.0
+		return
+	if distance > aggro_radius:
+		_state = State.PATROL
+		return
+	_move_toward(player.global_position)
+
+
+func _tick_attack(delta: float, player: Node3D) -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
+	if player == null or _player_distance(player) > attack_range:
+		_state = State.CHASE
+		return
+	_look_at_flat(player.global_position)
+	_attack_timer -= delta
+	if _attack_timer <= 0.0:
+		_attack_timer = attack_speed
+		_flash = "%s" % damage_amount
+
+
+func _tick_leash() -> void:
+	_flash = ""
+	if _move_toward(home):
+		hp = max_hp
+		_state = State.IDLE
+		_wait = 0.4
+		_patrol_index = 0
+
+
+func _next_patrol_point() -> Vector3:
+	if behavior == "patrol_short" or patrol_points.is_empty():
+		if _wander_target.distance_to(global_position) < 1.2:
+			_pick_wander_target()
+		return _wander_target
+	return patrol_points[_patrol_index]
+
+
+func _advance_patrol() -> void:
+	if behavior == "patrol_pause_overlook" and _patrol_index == pause_index:
+		_wait = pause_s
+	if patrol_points.is_empty():
+		_pick_wander_target()
+		return
+	_patrol_index = (_patrol_index + 1) % patrol_points.size()
+
+
+func _pick_wander_target() -> void:
+	var angle := randf() * TAU
+	var reach := randf_range(1.0, maxf(wander_radius, 1.0))
+	_wander_target = home + Vector3(cos(angle) * reach, 0.0, sin(angle) * reach)
+
+
+func _move_toward(target: Vector3) -> bool:
+	var flat := Vector3(target.x, global_position.y, target.z)
+	var offset := flat - global_position
+	if offset.length() <= 1.1:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return true
+	var direction := offset.normalized()
+	velocity.x = direction.x * move_speed
+	velocity.z = direction.z * move_speed
+	_look_at_flat(flat)
+	return false
+
+
+func _look_at_flat(target: Vector3) -> void:
+	var flat := Vector3(target.x, global_position.y, target.z)
+	if flat.distance_squared_to(global_position) < 0.01:
+		return
+	look_at(flat, Vector3.UP)
+
+
+func _player_distance(player: Node3D) -> float:
+	if player == null:
+		return 9999.0
+	return global_position.distance_to(player.global_position)
+
+
+func _refresh_label() -> void:
+	var state_name := "Idle"
+	match _state:
+		State.PATROL:
+			state_name = "Patrol"
+		State.CHASE:
+			state_name = "Chase"
+		State.ATTACK:
+			state_name = "Attack"
+		State.LEASH:
+			state_name = "Leash"
+	var line := "%s\n%s  %s/%s" % [display_name, state_name, hp, max_hp]
+	if not _flash.is_empty() and _state == State.ATTACK:
+		line += "\n%s" % _flash
+	_label.text = line
+
+
+func _vector3(values: Array) -> Vector3:
+	return Vector3(float(values[0]), float(values[1]), float(values[2]))

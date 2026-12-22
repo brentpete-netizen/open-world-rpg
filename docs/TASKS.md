@@ -19,11 +19,11 @@ Tickets landed by the initial commit are `done`. Enemy rows in `data/enemies.csv
 - **P1-CODE-CONTROLLER** — [CODE] Third-person mouse-and-keyboard controller. Greybox of Briarwood Overlook is the main scene. Status: `done`. Branch: `code/third-person-controller`.
 - **P1-CODE-CAMERA** — [CODE] Free cursor by default. Hold left-click to steer the walk direction. A quick left-click targets an enemy. Hold right-click to look around without changing that heading, then the camera swings back. Status: `done`. Branch: `code/free-cursor-camera`.
 - **P1-CODE-SKILLS** — [CODE] Load the action bar from `data/skills.json`. Keys 1–4 on the Briarwood player. Status: `done`. Branch: `code/skill-loader`.
-- **P1-CODE-SPAWNS** — [CODE] Spawn enemies from `data/enemies.csv`. Status: `todo`. Branch: `code/enemy-spawns`.
-- **P1-CODE-SHADE** — [CODE] Tree-shade volumes that set `in_tree_shade` for Nature's Repose. Status: `todo`. Branch: `code/tree-shade`.
-- **P1-CODE-CAMP** — [CODE] Safe Haven campfire, First Quest NPC, Wagon Vendor, and Guard, including the camp leash reset. Status: `todo`. Branch: `code/safe-haven`.
-- **P1-CODE-STALKER** — [CODE] Cliff Stalker patrol from the northeast to the overlook, pause to survey the valley, and return. Status: `todo`. Branch: `code/cliff-stalker-patrol`.
-- **P1-DATA-ENCOUNTERS** — [DATA] Zone 1 encounter counts and placements. Status: `todo`. Branch: `data/encounter-counts`.
+- **P1-CODE-SPAWNS** — [CODE] Spawn enemies from `data/enemies.csv`. Eight Zone 1 spawns in `data/zones/zone_01.json`. Status: `done`. Branch: `code/zone1-greybox`.
+- **P1-CODE-SHADE** — [CODE] Tree-shade volumes that set `in_tree_shade` for Nature's Repose. Status: `done`. Branch: `code/zone1-greybox`.
+- **P1-CODE-CAMP** — [CODE] Safe Haven campfire, First Quest NPC, Wagon Vendor, and Guard, including the camp leash reset. Status: `done`. Branch: `code/zone1-greybox`.
+- **P1-CODE-STALKER** — [CODE] Cliff Stalker patrol from the northeast to the overlook, pause to survey the valley, and return. Status: `done`. Branch: `code/zone1-greybox`.
+- **P1-DATA-ENCOUNTERS** — [DATA] Zone 1 encounter counts and placements. Three Field Badgers, three Timber Wolves, one Den Mother, one Cliff Stalker. Status: `done`. Branch: `code/zone1-greybox`.
 - **P1-LORE-QUEST** — [LORE] Quest lines for Pests in the Berries and The Den in the Hills, in `data/quests.json`. Status: `done`. Branch: `lore/first-quest`.
 - **P1-REVIEW-COMBAT** — [REVIEW] Playtest combat and the shade heal. Status: `todo`. Branch: `review/combat-playtest`.
 

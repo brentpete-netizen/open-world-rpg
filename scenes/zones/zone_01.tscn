@@ -1,0 +1,50 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/world/zone_blockout.gd" id="1_zone"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
+sky_top_color = Color(0.42, 0.62, 0.84, 1)
+sky_horizon_color = Color(0.78, 0.8, 0.7, 1)
+ground_bottom_color = Color(0.27, 0.32, 0.25, 1)
+ground_horizon_color = Color(0.62, 0.66, 0.54, 1)
+
+[sub_resource type="Sky" id="Sky_day"]
+sky_material = SubResource("ProceduralSkyMaterial_day")
+
+[sub_resource type="Environment" id="Environment_day"]
+background_mode = 2
+sky = SubResource("Sky_day")
+ambient_light_source = 3
+ambient_light_energy = 0.75
+tonemap_mode = 2
+tonemap_exposure = 1.05
+
+[node name="Zone01" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_day")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -30, 0)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="ZoneBlockout" type="Node3D" parent="."]
+script = ExtResource("1_zone")
+zone_path = "res://data/zones/zone_01.json"
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="HintLayer" type="CanvasLayer" parent="."]
+
+[node name="Hint" type="Label" parent="HintLayer"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 1100.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+text = "WASD moves. Space jumps. Hold left-click to steer. Quick left-click targets. Hold right-click to look around. Keys 1-4 use the skill bar."

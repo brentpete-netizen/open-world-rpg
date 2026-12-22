@@ -1,0 +1,232 @@
+{
+  "id": "zone_01",
+  "spawn": {
+    "position": [-75, 1.2, 65],
+    "yaw_deg": -45
+  },
+  "safe_zone": {
+    "position": [-75, 1, 65],
+    "radius": 25
+  },
+  "volumes": [
+    {
+      "id": "ground",
+      "shape": "box",
+      "position": [0, -0.5, 0],
+      "size": [250, 1, 250],
+      "color": "#6b8f71",
+      "collision": true
+    },
+    {
+      "id": "safe_haven_pad",
+      "shape": "box",
+      "position": [-75, 0.08, 65],
+      "size": [22, 0.16, 22],
+      "color": "#c4a574",
+      "collision": false,
+      "label": "Safe Haven"
+    },
+    {
+      "id": "campfire",
+      "shape": "cylinder",
+      "position": [-70, 0.55, 60],
+      "size": [1.2, 1.1, 1.2],
+      "color": "#e07a3d",
+      "collision": false,
+      "label": "Campfire"
+    },
+    {
+      "id": "first_quest_npc",
+      "shape": "cylinder",
+      "position": [-78, 1, 68],
+      "size": [0.7, 2, 0.7],
+      "color": "#d4c07a",
+      "collision": true,
+      "label": "First Quest NPC"
+    },
+    {
+      "id": "wagon_vendor",
+      "shape": "box",
+      "position": [-82, 1, 58],
+      "size": [2.4, 2, 4],
+      "color": "#8a5a32",
+      "collision": true,
+      "label": "Wagon Vendor"
+    },
+    {
+      "id": "guard",
+      "shape": "cylinder",
+      "position": [-68, 1, 72],
+      "size": [0.7, 2, 0.7],
+      "color": "#6e7c86",
+      "collision": true,
+      "label": "Guard"
+    },
+    {
+      "id": "stream",
+      "shape": "box",
+      "position": [-20, 0.06, 72],
+      "size": [90, 0.12, 8],
+      "color": "#4aa3c7",
+      "collision": false,
+      "label": "Stream"
+    },
+    {
+      "id": "stream_crossing",
+      "shape": "box",
+      "position": [-40, 0.2, 72],
+      "size": [6, 0.25, 12],
+      "color": "#a08b5c",
+      "collision": true
+    },
+    {
+      "id": "berry_row_a",
+      "shape": "box",
+      "position": [-22, 0.35, 90],
+      "size": [16, 0.5, 2],
+      "color": "#c4454a",
+      "collision": false
+    },
+    {
+      "id": "berry_row_b",
+      "shape": "box",
+      "position": [-8, 0.35, 96],
+      "size": [16, 0.5, 2],
+      "color": "#c4454a",
+      "collision": false,
+      "label": "Strawberry Fields"
+    },
+    {
+      "id": "berry_row_c",
+      "shape": "box",
+      "position": [-18, 0.35, 102],
+      "size": [16, 0.5, 2],
+      "color": "#a33b42",
+      "collision": false
+    },
+    {
+      "id": "den_platform",
+      "shape": "box",
+      "position": [-85, 7, -95],
+      "size": [22, 2, 18],
+      "color": "#6d675f",
+      "collision": true,
+      "label": "Wolf Den"
+    },
+    {
+      "id": "den_mouth",
+      "shape": "box",
+      "position": [-85, 9.2, -102],
+      "size": [8, 4, 3],
+      "color": "#2a2623",
+      "collision": true
+    },
+    {
+      "id": "den_ramp",
+      "shape": "ramp",
+      "from": [-55, 0.4, -60],
+      "to": [-78, 8, -90],
+      "width": 8,
+      "thickness": 1,
+      "color": "#8d8f86"
+    },
+    {
+      "id": "overlook_platform",
+      "shape": "box",
+      "position": [78, 11, -15],
+      "size": [55, 2, 120],
+      "color": "#7d736a",
+      "collision": true,
+      "label": "Rocky Cliff Overlook"
+    },
+    {
+      "id": "overlook_ramp",
+      "shape": "ramp",
+      "from": [40, 0.4, 20],
+      "to": [60, 12, 10],
+      "width": 8,
+      "thickness": 1.2,
+      "color": "#8f8170"
+    }
+  ],
+  "trees": [
+    { "position": [18, 0, 0] },
+    { "position": [12, 0, 14] },
+    { "position": [2, 0, 20] },
+    { "position": [-12, 0, 16] },
+    { "position": [-20, 0, 6] },
+    { "position": [-18, 0, -10] },
+    { "position": [-8, 0, -18] },
+    { "position": [6, 0, -16] },
+    { "position": [16, 0, -8] },
+    { "position": [8, 0, 6] },
+    { "position": [-4, 0, 8] },
+    { "position": [4, 0, -6] },
+    { "position": [-6, 0, -4] },
+    { "position": [22, 0, -14] }
+  ],
+  "tree_height": 9,
+  "tree_radius": 0.7,
+  "shade_radius": 4,
+  "portals": [
+    {
+      "id": "low_lands",
+      "position": [105, 0, 105],
+      "label": "Low Lands"
+    },
+    {
+      "id": "goblin_camp",
+      "position": [-115, 0, 110],
+      "label": "Goblin Camp"
+    },
+    {
+      "id": "lake",
+      "position": [110, 0, -110],
+      "label": "Lake"
+    }
+  ],
+  "spawns": [
+    {
+      "enemy_id": "badger_01",
+      "position": [-22, 1, 92],
+      "wander_radius": 6
+    },
+    {
+      "enemy_id": "badger_01",
+      "position": [-8, 1, 98],
+      "wander_radius": 6
+    },
+    {
+      "enemy_id": "badger_01",
+      "position": [-16, 1, 106],
+      "wander_radius": 6
+    },
+    {
+      "enemy_id": "wolf_01",
+      "position": [-40, 1, -45],
+      "patrol": [[-40, 1, -45], [-48, 1, -58], [-32, 1, -52]]
+    },
+    {
+      "enemy_id": "wolf_01",
+      "position": [-55, 2, -62],
+      "patrol": [[-55, 2, -62], [-62, 3, -74], [-48, 2, -68]]
+    },
+    {
+      "enemy_id": "wolf_01",
+      "position": [-28, 1, -36],
+      "patrol": [[-28, 1, -36], [-22, 1, -48], [-36, 1, -42]]
+    },
+    {
+      "enemy_id": "wolf_alpha",
+      "position": [-85, 9, -95]
+    },
+    {
+      "enemy_id": "big_bad_01",
+      "position": [60, 13, -70],
+      "patrol": [[60, 13, -70], [95, 13, 35]],
+      "pause_s": 8,
+      "pause_index": 1,
+      "face_yaw_deg": -135
+    }
+  ]
+}

@@ -41,6 +41,7 @@ func _ready() -> void:
 	_spring_arm.rotation.x = _rest_pitch
 	_spring_arm.rotation.y = 0.0
 	_yaw = rotation.y
+	add_to_group("player")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
