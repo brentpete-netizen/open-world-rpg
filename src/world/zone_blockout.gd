@@ -6,6 +6,9 @@ const ShadeScript := preload("res://src/world/shade_zone.gd")
 const VisualModels := preload("res://src/world/visual_models.gd")
 const ActorVisual := preload("res://src/world/actor_visual.gd")
 const Audio := preload("res://src/scripts/core/audio_lookup.gd")
+const Game := preload("res://src/scripts/core/game_state_lookup.gd")
+const ZonePortalScene := preload("res://src/scenes/core/zone_portal.tscn")
+const SpawnPointScript := preload("res://src/scripts/core/spawn_point.gd")
 const ATMOSPHERE_PATH := "res://data/atmosphere.json"
 const COMBAT_PATH := "res://data/combat.json"
 
@@ -18,14 +21,17 @@ var _atmosphere: Dictionary = {}
 func _ready() -> void:
 	if zone_path.is_empty():
 		push_error("Zone path is empty")
+		_notify_ready("")
 		return
 	var file := FileAccess.open(zone_path, FileAccess.READ)
 	if file == null:
 		push_error("Could not read zone at %s" % zone_path)
+		_notify_ready("")
 		return
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	if typeof(parsed) != TYPE_DICTIONARY:
 		push_error("Zone root must be an object")
+		_notify_ready("")
 		return
 	_models = VisualModels.load_models()
 	_atmosphere = _load_atmosphere()
@@ -41,7 +47,11 @@ func _ready() -> void:
 	for entry in data.get("portals", []):
 		if typeof(entry) == TYPE_DICTIONARY:
 			_add_portal(entry)
+	for entry in data.get("spawn_points", []):
+		if typeof(entry) == TYPE_DICTIONARY:
+			_add_spawn_point(entry)
 	_spawn_enemies(data.get("spawns", []))
+	_notify_ready(str(data.get("id", "")))
 
 
 func _load_atmosphere() -> Dictionary:
@@ -52,6 +62,14 @@ func _load_atmosphere() -> Dictionary:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return {}
 	return parsed
+
+
+func _notify_ready(zone_id: String) -> void:
+	var scene := get_tree().current_scene
+	var scene_path := ""
+	if scene != null:
+		scene_path = scene.scene_file_path
+	Game.notify_zone_ready(zone_id, scene_path)
 
 
 func _place_player(data: Dictionary) -> void:
@@ -379,6 +397,10 @@ func _add_safe_zone(entry: Dictionary) -> void:
 
 
 func _add_portal(entry: Dictionary) -> void:
+	var target_zone := str(entry.get("target_zone_path", ""))
+	if not target_zone.is_empty():
+		_add_zone_portal(entry, target_zone)
+		return
 	var root := StaticBody3D.new()
 	root.name = str(entry.get("id", "portal"))
 	root.position = _vec(entry["position"])
@@ -397,6 +419,28 @@ func _add_portal(entry: Dictionary) -> void:
 	root.add_child(shape_node)
 	_add_label(root, str(entry.get("label", "Portal")), 7.2)
 	add_child(root)
+
+
+func _add_zone_portal(entry: Dictionary, target_zone: String) -> void:
+	var portal := ZonePortalScene.instantiate()
+	portal.name = str(entry.get("id", "portal"))
+	portal.position = _vec(entry["position"])
+	portal.set("target_zone_path", target_zone)
+	portal.set("target_spawn_id", str(entry.get("target_spawn_id", "")))
+	portal.set("portal_label", str(entry.get("label", "Portal")))
+	add_child(portal)
+
+
+func _add_spawn_point(entry: Dictionary) -> void:
+	var spawn := Marker3D.new()
+	spawn.set_script(SpawnPointScript)
+	spawn.name = str(entry.get("id", "spawn_point"))
+	spawn.set("spawn_id", str(entry.get("id", "")))
+	spawn.position = _vec(entry["position"])
+	if entry.has("yaw_deg"):
+		spawn.rotation.y = deg_to_rad(float(entry["yaw_deg"]))
+	add_child(spawn)
+	spawn.add_to_group("spawn_point")
 
 
 func _spawn_enemies(spawns: Array) -> void:

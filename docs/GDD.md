@@ -97,4 +97,4 @@ The Cliff Stalker patrols from the northeast to the east overlook, pauses to sur
 
 - Stamina pool size.
 - How many potions and cloaks the wagon carries.
-- Loaded destinations for the Low Lands, Goblin Camp, and Lake portals. Those exits stay locked through Phase 2.
+- Loaded destinations for the Goblin Camp and Lake portals. Those exits stay locked. The Low Lands portal loads a Zone 2 stub.

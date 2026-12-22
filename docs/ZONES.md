@@ -45,13 +45,13 @@ Scenic vista over the Low Lands. The Cliff Stalker (`big_bad_01`) uses the stag 
 
 The Cliff Stalker is the kill target of **The Stalker on the Cliff**, after the den quest. Players can see it and avoid it until they take that quest.
 
-## Future zone portals
+## Zone portals
 
-Locked and blocked through Phase 2. They are visible. No destination is loaded.
+The southeast Low Lands portal loads the Zone 2 stub. Returning from that stub places the ranger at `from_zone_02`, northwest of the portal. Goblin Camp and Lake stay locked and blocked. They are visible. No destination is loaded.
 
 | Edge | Destination | Role |
 | --- | --- | --- |
-| Southeast | Low Lands | Potential Zone 2 |
+| Southeast | Low Lands | Zone 2 stub |
 | Southwest | Goblin Camp | Future zone, on the edge outside Safe Haven |
 | Northeast | Lake | Future zone |
 

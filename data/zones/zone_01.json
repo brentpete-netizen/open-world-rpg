@@ -292,7 +292,9 @@
     {
       "id": "low_lands",
       "position": [105, 0, 105],
-      "label": "Low Lands"
+      "label": "Low Lands",
+      "target_zone_path": "res://src/scenes/zones/zone_02.tscn",
+      "target_spawn_id": "from_zone_01"
     },
     {
       "id": "goblin_camp",
@@ -303,6 +305,13 @@
       "id": "lake",
       "position": [110, 0, -110],
       "label": "Lake"
+    }
+  ],
+  "spawn_points": [
+    {
+      "id": "from_zone_02",
+      "position": [96, 1.2, 96],
+      "yaw_deg": 45
     }
   ],
   "spawns": [

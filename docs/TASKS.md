@@ -55,6 +55,7 @@ Tickets landed by the initial commit are `done`. `attack_speed` is seconds betwe
 ## Phase 2 — Zone 1 exits
 
 - **P2-CODE-PORTALS** — [CODE] Three locked portals: Low Lands (southeast), Goblin Camp (southwest edge), and Lake (northeast). No destination loaded. Status: `todo`. Branch: `code/locked-portals`.
+- **P2-CODE-ZONE-TRANSITIONS** — [CODE] GameState persistence, ZonePortal travel, and a Low Lands stub linked from the Zone 1 southeast portal. Status: `done`. Branch: `code/zone-transitions`.
 - **P2-CODE-VENDOR** — [CODE] Wagon Vendor inventory. Status: `done`. Branch: `code/zone1-rpg-loop`.
 - **P2-DATA-ITEMS** — [DATA] Item catalog: spears, Traveler's Cloak, Health Potion price, and pelts. Status: `done`. Branch: `data/item-catalog`.
 - **P2-DATA-STOCK** — [DATA] How many Health Potions and Traveler's Cloaks the wagon carries. Starting copper is 0. The Health Potion price is 10 copper in `data/items.json`. Status: `todo`. Branch: `data/potion-stock`.

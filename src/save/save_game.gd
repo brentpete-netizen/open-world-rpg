@@ -3,6 +3,7 @@ extends Node
 const SAVE_DIR := "user://saves"
 const ACTIVE_PATH := "user://saves/active.txt"
 const LEGACY_PATH := "user://savegame.json"
+const Game := preload("res://src/scripts/core/game_state_lookup.gd")
 
 signal saved
 signal loaded
@@ -13,7 +14,8 @@ var active_name := ""
 func _ready() -> void:
 	_ensure_dir()
 	_migrate_legacy()
-	active_name = _read_active()
+	active_name = _session_save_name()
+	_remember_active_name(active_name)
 	var stats := _stats()
 	var quests := _quests()
 	if stats != null:
@@ -43,6 +45,7 @@ func save_named(save_name: String) -> bool:
 	file.store_string(JSON.stringify(payload, "\t"))
 	active_name = clean
 	_write_active(clean)
+	_remember_active_name(clean)
 	saved.emit()
 	return true
 
@@ -62,10 +65,28 @@ func load_named(save_name: String) -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		push_error("Save file must be a JSON object")
 		return false
-	if not _apply(parsed):
+	var data: Dictionary = parsed
+	var zone_path := str(data.get("zone_path", ""))
+	var current_path := _current_zone_path()
+	if not zone_path.is_empty() and zone_path != current_path:
+		if not ResourceLoader.exists(zone_path):
+			push_error("Saved zone is missing: %s" % zone_path)
+			return false
+		var state := Game.state()
+		if state == null or not state.has_method("queue_save_load") or not state.has_method("travel_for_load"):
+			return false
+		state.queue_save_load(data, clean)
+		active_name = clean
+		_write_active(clean)
+		state.travel_for_load(zone_path)
+		loaded.emit()
+		return true
+	if not _apply(data):
 		return false
 	active_name = clean
 	_write_active(clean)
+	_remember_active_name(clean)
+	Game.capture_from_player()
 	loaded.emit()
 	return true
 
@@ -101,16 +122,27 @@ func _payload(save_name: String) -> Dictionary:
 	var player := get_parent() as Node3D
 	if stats == null or quests == null or player == null:
 		return {}
+	Game.capture_from_player()
+	var state := Game.state()
+	var zone_id := ""
+	var zone_path := _current_zone_path()
+	if state != null:
+		zone_id = str(state.current_zone_id)
+		if zone_path.is_empty():
+			zone_path = str(state.current_zone_path)
 	return {
 		"name": save_name,
 		"level": stats.level,
 		"xp": stats.xp,
 		"copper": stats.copper,
 		"hp": stats.hp,
+		"max_hp": stats.max_hp,
 		"position": [player.global_position.x, player.global_position.y, player.global_position.z],
 		"inventory": stats.export_inventory(),
 		"equipped_items": stats.export_equipped(),
 		"quest_states": quests.export_state(),
+		"current_zone_id": zone_id,
+		"zone_path": zone_path,
 	}
 
 
@@ -187,3 +219,23 @@ func _stats() -> Node:
 
 func _quests() -> Node:
 	return get_parent().get_node_or_null("QuestLog")
+
+
+func _session_save_name() -> String:
+	var state := Game.state()
+	if state != null and not str(state.active_save_name).is_empty():
+		return str(state.active_save_name)
+	return _read_active()
+
+
+func _remember_active_name(save_name: String) -> void:
+	var state := Game.state()
+	if state != null:
+		state.active_save_name = save_name
+
+
+func _current_zone_path() -> String:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return ""
+	return scene.scene_file_path

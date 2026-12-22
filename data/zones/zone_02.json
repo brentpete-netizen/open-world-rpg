@@ -1,0 +1,32 @@
+{
+  "id": "zone_02",
+  "spawn": {
+    "position": [0, 1.2, 0],
+    "yaw_deg": 180
+  },
+  "respawn": {
+    "position": [0, 1.2, 0],
+    "yaw_deg": 180
+  },
+  "ground": {
+    "position": [0, -0.5, 0],
+    "size": [48, 1, 48],
+    "color": "#7a8f62"
+  },
+  "spawn_points": [
+    {
+      "id": "from_zone_01",
+      "position": [0, 1.2, 0],
+      "yaw_deg": 180
+    }
+  ],
+  "portals": [
+    {
+      "id": "briarwood",
+      "position": [0, 0, 14],
+      "label": "Briarwood Overlook",
+      "target_zone_path": "res://scenes/zones/zone_01.tscn",
+      "target_spawn_id": "from_zone_02"
+    }
+  ]
+}

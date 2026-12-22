@@ -25,6 +25,7 @@ buses/default_bus_layout="res://default_bus_layout.tres"
 [autoload]
 
 AudioManager="*res://src/scripts/core/audio_manager.gd"
+GameState="*res://src/scripts/core/game_state.gd"
 
 [input]
 
