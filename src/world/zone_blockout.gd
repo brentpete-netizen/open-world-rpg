@@ -110,6 +110,10 @@ func _add_volume(entry: Dictionary) -> void:
 		_add_campfire_light(root)
 		_try_campfire_visual(root)
 	add_child(root)
+	if str(entry.get("id", "")) == "campfire":
+		_try_positional_loop(root, "campfire")
+	if str(entry.get("id", "")) == "stream":
+		_try_stream_loops(root, entry)
 	_try_npc_visual(root, str(entry.get("id", "")))
 
 
@@ -139,6 +143,27 @@ func _try_campfire_visual(root: Node3D) -> void:
 	_hide_mesh_children(root)
 	VisualModels.apply_transform(model, entry)
 	root.add_child(model)
+
+
+func _try_positional_loop(root: Node3D, slot: String) -> void:
+	var positional: Dictionary = AudioManager.audio_data().get("positional", {})
+	var entry: Dictionary = positional.get(slot, {})
+	AudioManager.attach_loop_3d(root, entry)
+
+
+func _try_stream_loops(root: Node3D, volume: Dictionary) -> void:
+	var positional: Dictionary = AudioManager.audio_data().get("positional", {})
+	var entry: Dictionary = positional.get("stream", {})
+	if entry.is_empty():
+		return
+	var count := maxi(int(entry.get("emitter_count", 1)), 1)
+	var size := _vec(volume.get("size", [1, 1, 1]))
+	for i in count:
+		var t := 0.5
+		if count > 1:
+			t = float(i) / float(count - 1)
+		var local := Vector3((t - 0.5) * size.x, 0.0, 0.0)
+		AudioManager.attach_loop_3d(root, entry, local)
 
 
 func _add_campfire_light(root: Node3D) -> void:

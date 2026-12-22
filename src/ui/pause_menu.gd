@@ -3,6 +3,7 @@ extends CanvasLayer
 var _root: PanelContainer
 var _status: Label
 var _open := false
+var _sliders: Dictionary = {}
 
 
 func _ready() -> void:
@@ -31,6 +32,7 @@ func open() -> void:
 	_open = true
 	visible = true
 	_status.text = ""
+	_sync_sliders()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -48,10 +50,10 @@ func is_open() -> bool:
 func _build() -> void:
 	_root = PanelContainer.new()
 	_root.set_anchors_preset(Control.PRESET_CENTER)
-	_root.offset_left = -140
-	_root.offset_top = -120
-	_root.offset_right = 140
-	_root.offset_bottom = 120
+	_root.offset_left = -180
+	_root.offset_top = -210
+	_root.offset_right = 180
+	_root.offset_bottom = 210
 	add_child(_root)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 16)
@@ -66,12 +68,41 @@ func _build() -> void:
 	title.text = "Paused"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	for bus_name in ["Master", "SFX", "Ambience"]:
+		column.add_child(_volume_row(bus_name))
 	column.add_child(_button("Save", _on_save))
 	column.add_child(_button("Load", _on_load))
 	column.add_child(_button("Quit", _on_quit))
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_status)
+
+
+func _volume_row(bus_name: String) -> VBoxContainer:
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	var label := Label.new()
+	label.text = "%s volume" % bus_name
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.01
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.value_changed.connect(_on_volume_changed.bind(bus_name))
+	row.add_child(slider)
+	_sliders[bus_name] = slider
+	return row
+
+
+func _sync_sliders() -> void:
+	for bus_name in _sliders.keys():
+		var slider: HSlider = _sliders[bus_name]
+		slider.set_value_no_signal(AudioManager.get_volume(str(bus_name)))
+
+
+func _on_volume_changed(value: float, bus_name: String) -> void:
+	AudioManager.set_volume(bus_name, value)
 
 
 func _button(text: String, callback: Callable) -> Button:

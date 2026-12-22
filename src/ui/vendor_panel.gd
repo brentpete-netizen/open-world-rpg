@@ -100,6 +100,7 @@ func _buy(item_id: String) -> void:
 	if not stats.spend_copper(price):
 		return
 	stats.add_item(item_id, 1)
+	AudioManager.play_sfx("vendor_buy")
 
 
 func _sell(item_id: String) -> void:
@@ -110,6 +111,7 @@ func _sell(item_id: String) -> void:
 	if not stats.remove_item(item_id, 1):
 		return
 	stats.add_copper(int(item.get("value_copper", 0)))
+	AudioManager.play_sfx("vendor_sell")
 
 
 func _label(text: String) -> Label:

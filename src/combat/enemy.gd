@@ -151,7 +151,7 @@ func _tick_idle(delta: float, player: Node3D) -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
 	if _player_distance(player) <= aggro_radius:
-		_state = State.CHASE
+		_begin_chase()
 		return
 	if behavior == "guard_den":
 		return
@@ -162,7 +162,7 @@ func _tick_idle(delta: float, player: Node3D) -> void:
 
 func _tick_patrol(delta: float, player: Node3D) -> void:
 	if _player_distance(player) <= aggro_radius:
-		_state = State.CHASE
+		_begin_chase()
 		return
 	if _wait > 0.0:
 		_wait -= delta
@@ -217,7 +217,7 @@ func provoke() -> void:
 		return
 	_provoked = true
 	if _state != State.ATTACK:
-		_state = State.CHASE
+		_begin_chase()
 
 
 func take_damage(amount: float) -> void:
@@ -228,6 +228,7 @@ func take_damage(amount: float) -> void:
 	if hp <= 0.0:
 		_die()
 		return
+	AudioManager.play_sfx("enemy_hit")
 	provoke()
 
 
@@ -239,7 +240,14 @@ func _hit_player(player: Node3D) -> void:
 		stats.take_damage(damage_amount)
 
 
+func _begin_chase() -> void:
+	if _state != State.CHASE and _state != State.ATTACK:
+		AudioManager.play_sfx("enemy_aggro")
+	_state = State.CHASE
+
+
 func _die() -> void:
+	AudioManager.play_sfx("enemy_death")
 	var player := get_tree().get_first_node_in_group("player")
 	if player != null:
 		var stats := player.get_node_or_null("PlayerStats")

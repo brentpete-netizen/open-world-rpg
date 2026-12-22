@@ -18,6 +18,14 @@ config/name="Open World RPG"
 run/main_scene="res://scenes/zones/zone_01.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+
+[autoload]
+
+AudioManager="*res://src/scripts/core/audio_manager.gd"
+
 [input]
 
 move_forward={

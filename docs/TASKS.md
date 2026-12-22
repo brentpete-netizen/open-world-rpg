@@ -48,6 +48,7 @@ Tickets landed by the initial commit are `done`. `attack_speed` is seconds betwe
 - **P1-LORE-STALKER-QUEST** — [LORE] Zeelaah offers The Stalker on the Cliff after the den quest. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
 - **P1-CODE-ZEELAAH** — [CODE] Rename the Safe Haven quest NPC label to Zeelaah. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
 - **P1-CODE-CAMPFIRE-MODEL** — [CODE] Show a campfire model at Safe Haven. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
+- **P1-CODE-AUDIO** — [CODE] Audio buses, AudioManager autoload, Zone 1 ambience, combat and UI SFX, and pause-menu volume sliders. Status: `done`. Branch: `code/audio-and-sfx`.
 
 ## Phase 2 — Zone 1 exits
 

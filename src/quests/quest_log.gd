@@ -87,6 +87,7 @@ func accept(quest_id: String) -> void:
 			continue
 		if can_offer(quest):
 			_accepted[quest_id] = true
+			AudioManager.play_sfx("quest_accept")
 			quests_changed.emit()
 		return
 
@@ -114,6 +115,7 @@ func turn_in(quest_id: String) -> void:
 		for item_id in rewards.get("item_ids", []):
 			stats.add_item(str(item_id), 1)
 		_completed[quest_id] = true
+		AudioManager.play_sfx("quest_complete")
 		quests_changed.emit()
 		quest_turned_in.emit()
 		return
