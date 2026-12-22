@@ -17,7 +17,7 @@ Tickets landed by the initial commit are `done`. Enemy rows in `data/enemies.csv
 ## Phase 1 — Playable slice
 
 - **P1-CODE-CONTROLLER** — [CODE] Third-person mouse-and-keyboard controller. Greybox of Briarwood Overlook is the main scene. Status: `done`. Branch: `code/third-person-controller`.
-- **P1-CODE-CAMERA** — [CODE] Free cursor by default. Hold right-click to orbit, release to restore the cursor. Left-click targets enemies. Status: `done`. Branch: `code/free-cursor-camera`.
+- **P1-CODE-CAMERA** — [CODE] Free cursor by default. Hold left-click to steer the walk direction. A quick left-click targets an enemy. Hold right-click to look around without changing that heading, then the camera swings back. Status: `done`. Branch: `code/free-cursor-camera`.
 - **P1-CODE-SKILLS** — [CODE] Load the action bar from `data/skills.json`. Keys 1–4 on the Briarwood player. Status: `done`. Branch: `code/skill-loader`.
 - **P1-CODE-SPAWNS** — [CODE] Spawn enemies from `data/enemies.csv`. Status: `todo`. Branch: `code/enemy-spawns`.
 - **P1-CODE-SHADE** — [CODE] Tree-shade volumes that set `in_tree_shade` for Nature's Repose. Status: `todo`. Branch: `code/tree-shade`.

@@ -13,8 +13,7 @@ A single-player ranger moves through a small sunlit wilderness, hunting wildlife
 - Mouse and keyboard.
 - Real-time combat. Spear Jab toggles a continuous melee auto-attack while a hostile is in range.
 - Keys 1–4 use the action bar loaded from `data/skills.json`.
-- Camera: third-person follow. Free cursor by default; hold Right-Click to orbit camera, release to restore cursor.
-- Left-click targets an enemy under the cursor while the cursor is free. The click is not captured.
+- Camera: third-person follow. Free cursor by default. Hold left-click to steer the walk direction. A quick left-click targets an enemy. Hold right-click to look around while movement stays on the saved heading. Release swings the camera back behind the character.
 
 ## Presentation
 
@@ -36,7 +35,7 @@ Stats, prices, cooldowns, ranges, and enemy numbers are not hardcoded. They load
 - `data/skills.json` is the ranger action bar, slots 1–4. The field `resource_cost` is stamina.
 - `data/items.json` is the item catalog. `value_copper` is the price in copper.
 - `data/quests.json` holds objectives, rewards, level gates, and spoken lines.
-- `data/player.json` holds walk speed, jump velocity, gravity, mouse sensitivity, and the camera boom. It does not hold max HP or the stamina pool.
+- `data/player.json` holds walk speed, jump velocity, gravity, mouse sensitivity, the camera boom, the left-click steer threshold, and the camera return time. It does not hold max HP or the stamina pool.
 - `data/zones/briarwood_overlook.json` holds the greybox volumes and the camp spawn.
 
 Player max HP is not set. The stamina pool size is not set. Do not invent either number in code or in this document's tables. Add them to data when they are decided.

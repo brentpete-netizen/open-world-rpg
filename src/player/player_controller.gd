@@ -2,6 +2,8 @@ extends CharacterBody3D
 
 const PLAYER_DATA_PATH := "res://data/player.json"
 
+enum Hold { NONE, LEFT_PENDING, STEER, LOOK }
+
 @onready var _spring_arm: SpringArm3D = $SpringArm3D
 
 var _move_speed_mps := 0.0
@@ -10,9 +12,15 @@ var _gravity := 0.0
 var _mouse_sensitivity := 0.0
 var _pitch_min := 0.0
 var _pitch_max := 0.0
+var _rest_pitch := 0.0
+var _steer_hold_s := 0.0
+var _steer_drag_px := 0.0
+var _camera_return_s := 0.0
 var _yaw := 0.0
-var _orbiting := false
+var _hold := Hold.NONE
+var _press_seconds := 0.0
 var _saved_mouse_position := Vector2.ZERO
+var _return_tween: Tween
 var current_target: Node3D = null
 
 
@@ -24,9 +32,14 @@ func _ready() -> void:
 	_mouse_sensitivity = float(data["mouse_sensitivity"])
 	_pitch_min = deg_to_rad(float(data["pitch_min_deg"]))
 	_pitch_max = deg_to_rad(float(data["pitch_max_deg"]))
+	_rest_pitch = deg_to_rad(float(data["camera_pitch_deg"]))
+	_steer_hold_s = float(data["steer_hold_s"])
+	_steer_drag_px = float(data["steer_drag_px"])
+	_camera_return_s = float(data["camera_return_s"])
 	_spring_arm.spring_length = float(data["camera_distance_m"])
 	_spring_arm.position.y = float(data["camera_height_m"])
-	_spring_arm.rotation.x = deg_to_rad(float(data["camera_pitch_deg"]))
+	_spring_arm.rotation.x = _rest_pitch
+	_spring_arm.rotation.y = 0.0
 	_yaw = rotation.y
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -43,40 +56,123 @@ func _load_player_data() -> Dictionary:
 	return parsed
 
 
+func _process(_delta: float) -> void:
+	if _hold != Hold.LEFT_PENDING:
+		return
+	var held_for := (Time.get_ticks_msec() / 1000.0) - _press_seconds
+	if held_for >= _steer_hold_s:
+		_begin_steer()
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
-		var button := event as InputEventMouseButton
-		if button.button_index != MOUSE_BUTTON_RIGHT:
-			return
-		if button.pressed:
-			_saved_mouse_position = button.position
-			_orbiting = true
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		else:
-			_orbiting = false
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			Input.warp_mouse(_saved_mouse_position)
-		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and _orbiting:
-		var motion := event as InputEventMouseMotion
-		_yaw -= motion.relative.x * _mouse_sensitivity
-		rotation.y = _yaw
-		var pitch := _spring_arm.rotation.x - motion.relative.y * _mouse_sensitivity
-		_spring_arm.rotation.x = clampf(pitch, _pitch_min, _pitch_max)
-		get_viewport().set_input_as_handled()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var button := event as InputEventMouseButton
-		if button.pressed and button.button_index == MOUSE_BUTTON_LEFT and not _orbiting:
-			_select_enemy_under_cursor(button.position)
+		_on_mouse_button(event as InputEventMouseButton)
+	elif event is InputEventMouseMotion:
+		_on_mouse_motion(event as InputEventMouseMotion)
 	elif event is InputEventKey:
 		var key := event as InputEventKey
-		if key.pressed and not key.echo and key.keycode == KEY_ESCAPE and _orbiting:
-			_orbiting = false
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			Input.warp_mouse(_saved_mouse_position)
+		if key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
+			_cancel_hold()
+
+
+func _on_mouse_button(button: InputEventMouseButton) -> void:
+	if button.button_index == MOUSE_BUTTON_LEFT:
+		if button.pressed:
+			if _hold != Hold.NONE:
+				return
+			_saved_mouse_position = button.position
+			_press_seconds = Time.get_ticks_msec() / 1000.0
+			_hold = Hold.LEFT_PENDING
+		elif _hold == Hold.LEFT_PENDING:
+			_hold = Hold.NONE
+			_select_enemy_under_cursor(_saved_mouse_position)
+		elif _hold == Hold.STEER:
+			_release_cursor()
+		else:
+			return
+		get_viewport().set_input_as_handled()
+	elif button.button_index == MOUSE_BUTTON_RIGHT:
+		if button.pressed:
+			if _hold != Hold.NONE:
+				return
+			_saved_mouse_position = button.position
+			_begin_look()
+		elif _hold == Hold.LOOK:
+			_release_cursor()
+			_swing_camera_back()
+		else:
+			return
+		get_viewport().set_input_as_handled()
+
+
+func _on_mouse_motion(motion: InputEventMouseMotion) -> void:
+	if _hold == Hold.LEFT_PENDING:
+		if motion.position.distance_to(_saved_mouse_position) >= _steer_drag_px:
+			_begin_steer()
+			_turn_heading(motion.relative)
+		return
+	if _hold == Hold.STEER:
+		_turn_heading(motion.relative)
+		get_viewport().set_input_as_handled()
+	elif _hold == Hold.LOOK:
+		_turn_camera(motion.relative)
+		get_viewport().set_input_as_handled()
+
+
+func _begin_steer() -> void:
+	_stop_camera_return()
+	_spring_arm.rotation.y = 0.0
+	_hold = Hold.STEER
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _begin_look() -> void:
+	_stop_camera_return()
+	_hold = Hold.LOOK
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _turn_heading(relative: Vector2) -> void:
+	_yaw -= relative.x * _mouse_sensitivity
+	rotation.y = _yaw
+
+
+func _turn_camera(relative: Vector2) -> void:
+	_spring_arm.rotation.y -= relative.x * _mouse_sensitivity
+	var pitch := _spring_arm.rotation.x - relative.y * _mouse_sensitivity
+	_spring_arm.rotation.x = clampf(pitch, _pitch_min, _pitch_max)
+
+
+func _release_cursor() -> void:
+	_hold = Hold.NONE
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Input.warp_mouse(_saved_mouse_position)
+
+
+func _cancel_hold() -> void:
+	var was_looking := _hold == Hold.LOOK
+	if _hold == Hold.NONE:
+		return
+	if _hold == Hold.STEER or _hold == Hold.LOOK:
+		_release_cursor()
+	else:
+		_hold = Hold.NONE
+	if was_looking:
+		_swing_camera_back()
+
+
+func _swing_camera_back() -> void:
+	_stop_camera_return()
+	_return_tween = create_tween()
+	_return_tween.set_parallel(true)
+	_return_tween.tween_property(_spring_arm, "rotation:y", 0.0, _camera_return_s)
+	_return_tween.tween_property(_spring_arm, "rotation:x", _rest_pitch, _camera_return_s)
+
+
+func _stop_camera_return() -> void:
+	if _return_tween != null and _return_tween.is_valid():
+		_return_tween.kill()
+	_return_tween = null
 
 
 func _select_enemy_under_cursor(mouse_position: Vector2) -> void:
