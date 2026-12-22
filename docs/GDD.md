@@ -13,7 +13,8 @@ A single-player ranger moves through a small sunlit wilderness, hunting wildlife
 - Mouse and keyboard.
 - Real-time combat. Spear Jab toggles a continuous melee auto-attack while a hostile is in range.
 - Keys 1–4 use the action bar loaded from `data/skills.json`.
-- Camera: third-person follow.
+- Camera: third-person follow. Free cursor by default; hold Right-Click to orbit camera, release to restore cursor.
+- Left-click targets an enemy under the cursor while the cursor is free. The click is not captured.
 
 ## Presentation
 

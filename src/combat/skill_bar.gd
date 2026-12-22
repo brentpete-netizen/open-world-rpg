@@ -57,26 +57,32 @@ func _build_bar() -> void:
 	root.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	root.offset_top = -132.0
 	root.offset_bottom = -16.0
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(column)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(row)
 	for _skill in _skills:
 		var panel := PanelContainer.new()
 		panel.custom_minimum_size = Vector2(168, 72)
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var label := Label.new()
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_child(label)
 		row.add_child(panel)
 		_slot_labels.append(label)
 	_detail = Label.new()
 	_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_detail)
 	_refresh()
 
