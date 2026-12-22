@@ -4,6 +4,7 @@ signal quests_changed
 signal quest_turned_in
 
 const QUESTS_PATH := "res://data/quests.json"
+const Audio := preload("res://src/scripts/core/audio_lookup.gd")
 
 var _quests: Array[Dictionary] = []
 var _accepted: Dictionary = {}
@@ -87,7 +88,7 @@ func accept(quest_id: String) -> void:
 			continue
 		if can_offer(quest):
 			_accepted[quest_id] = true
-			AudioManager.play_sfx("quest_accept")
+			Audio.play_sfx("quest_accept")
 			quests_changed.emit()
 		return
 
@@ -115,7 +116,7 @@ func turn_in(quest_id: String) -> void:
 		for item_id in rewards.get("item_ids", []):
 			stats.add_item(str(item_id), 1)
 		_completed[quest_id] = true
-		AudioManager.play_sfx("quest_complete")
+		Audio.play_sfx("quest_complete")
 		quests_changed.emit()
 		quest_turned_in.emit()
 		return

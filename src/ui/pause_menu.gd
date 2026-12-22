@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const Audio := preload("res://src/scripts/core/audio_lookup.gd")
+
 var _root: PanelContainer
 var _status: Label
 var _open := false
@@ -98,11 +100,11 @@ func _volume_row(bus_name: String) -> VBoxContainer:
 func _sync_sliders() -> void:
 	for bus_name in _sliders.keys():
 		var slider: HSlider = _sliders[bus_name]
-		slider.set_value_no_signal(AudioManager.get_volume(str(bus_name)))
+		slider.set_value_no_signal(Audio.get_volume(str(bus_name)))
 
 
 func _on_volume_changed(value: float, bus_name: String) -> void:
-	AudioManager.set_volume(bus_name, value)
+	Audio.set_volume(bus_name, value)
 
 
 func _button(text: String, callback: Callable) -> Button:

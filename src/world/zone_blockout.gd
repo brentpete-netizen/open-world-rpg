@@ -5,6 +5,7 @@ const SpawnerScript := preload("res://src/combat/enemy_spawner.gd")
 const ShadeScript := preload("res://src/world/shade_zone.gd")
 const VisualModels := preload("res://src/world/visual_models.gd")
 const ActorVisual := preload("res://src/world/actor_visual.gd")
+const Audio := preload("res://src/scripts/core/audio_lookup.gd")
 const ATMOSPHERE_PATH := "res://data/atmosphere.json"
 
 @export var zone_path: String = ""
@@ -146,13 +147,13 @@ func _try_campfire_visual(root: Node3D) -> void:
 
 
 func _try_positional_loop(root: Node3D, slot: String) -> void:
-	var positional: Dictionary = AudioManager.audio_data().get("positional", {})
+	var positional: Dictionary = Audio.audio_data().get("positional", {})
 	var entry: Dictionary = positional.get(slot, {})
-	AudioManager.attach_loop_3d(root, entry)
+	Audio.attach_loop_3d(root, entry)
 
 
 func _try_stream_loops(root: Node3D, volume: Dictionary) -> void:
-	var positional: Dictionary = AudioManager.audio_data().get("positional", {})
+	var positional: Dictionary = Audio.audio_data().get("positional", {})
 	var entry: Dictionary = positional.get("stream", {})
 	if entry.is_empty():
 		return
@@ -163,7 +164,7 @@ func _try_stream_loops(root: Node3D, volume: Dictionary) -> void:
 		if count > 1:
 			t = float(i) / float(count - 1)
 		var local := Vector3((t - 0.5) * size.x, 0.0, 0.0)
-		AudioManager.attach_loop_3d(root, entry, local)
+		Audio.attach_loop_3d(root, entry, local)
 
 
 func _add_campfire_light(root: Node3D) -> void:

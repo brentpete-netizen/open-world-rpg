@@ -4,6 +4,7 @@ enum State { IDLE, PATROL, CHASE, ATTACK, LEASH }
 
 const ENEMIES_PATH := "res://data/enemies.csv"
 const COMBAT_PATH := "res://data/combat.json"
+const Audio := preload("res://src/scripts/core/audio_lookup.gd")
 
 var enemy_id := ""
 var display_name := ""
@@ -228,7 +229,7 @@ func take_damage(amount: float) -> void:
 	if hp <= 0.0:
 		_die()
 		return
-	AudioManager.play_sfx("enemy_hit")
+	Audio.play_sfx("enemy_hit")
 	provoke()
 
 
@@ -242,12 +243,12 @@ func _hit_player(player: Node3D) -> void:
 
 func _begin_chase() -> void:
 	if _state != State.CHASE and _state != State.ATTACK:
-		AudioManager.play_sfx("enemy_aggro")
+		Audio.play_sfx("enemy_aggro")
 	_state = State.CHASE
 
 
 func _die() -> void:
-	AudioManager.play_sfx("enemy_death")
+	Audio.play_sfx("enemy_death")
 	var player := get_tree().get_first_node_in_group("player")
 	if player != null:
 		var stats := player.get_node_or_null("PlayerStats")

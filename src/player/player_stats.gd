@@ -11,6 +11,7 @@ const PLAYER_DATA_PATH := "res://data/player.json"
 const ITEMS_PATH := "res://data/items.json"
 const LOOT_PATH := "res://data/loot.json"
 const COMBAT_PATH := "res://data/combat.json"
+const Audio := preload("res://src/scripts/core/audio_lookup.gd")
 
 var level := 1
 var xp := 0
@@ -202,10 +203,10 @@ func take_damage(amount: float) -> void:
 	hp = maxf(hp - amount, 0.0)
 	stats_changed.emit()
 	if hp <= 0.0:
-		AudioManager.play_sfx("player_death")
+		Audio.play_sfx("player_death")
 		_begin_death()
 	else:
-		AudioManager.play_sfx("player_hurt")
+		Audio.play_sfx("player_hurt")
 
 
 func use_health_potion() -> bool:
@@ -230,7 +231,7 @@ func award_kill(enemy_id: String, xp_reward: int) -> void:
 	var parts: PackedStringArray = ["+%s XP" % xp_reward, "+%s copper" % gained]
 	if not loot_id.is_empty():
 		add_item(loot_id, 1)
-		AudioManager.play_sfx("loot_pickup")
+		Audio.play_sfx("loot_pickup")
 		var loot_item := item_def(loot_id)
 		parts.append(str(loot_item.get("name", loot_id)))
 	toast.emit(", ".join(parts))
@@ -307,7 +308,7 @@ func _try_level_up() -> void:
 		_recalc_max_hp()
 		hp = max_hp
 		leveled_up.emit()
-		AudioManager.play_sfx("level_up")
+		Audio.play_sfx("level_up")
 		toast.emit("LEVEL UP!")
 
 

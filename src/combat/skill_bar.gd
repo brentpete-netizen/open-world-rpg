@@ -3,6 +3,7 @@ extends CanvasLayer
 signal attacked
 
 const SKILLS_PATH := "res://data/skills.json"
+const Audio := preload("res://src/scripts/core/audio_lookup.gd")
 const EXPECTED_IDS: Array[String] = [
 	"spear_jab",
 	"thrown_spear",
@@ -155,7 +156,7 @@ func _activate(index: int) -> void:
 				_detail.text = "%s needs a target in range." % skill["name"]
 			else:
 				attacked.emit()
-				AudioManager.play_sfx("thrown_spear")
+				Audio.play_sfx("thrown_spear")
 				_cooldown_left[index] = float(skill["cooldown_s"])
 				_detail.text = "%s hits for %s. Stamina is still unset, so nothing is spent." % [
 					skill["name"], _attack_damage(skill)
@@ -165,7 +166,7 @@ func _activate(index: int) -> void:
 			_repose = skill
 			_repose_left = float(skill["duration_s"])
 			_repose_tick = 0.0
-			AudioManager.play_sfx("natures_repose")
+			Audio.play_sfx("natures_repose")
 			var condition := str(skill.get("condition", ""))
 			if condition == "in_tree_shade" and not _in_tree_shade:
 				_detail.text = "%s needs tree shade, so the heal does not tick." % skill["name"]
@@ -176,7 +177,7 @@ func _activate(index: int) -> void:
 			if stats == null or stats.item_count("health_potion") <= 0:
 				_detail.text = "No Health Potion left."
 			elif stats.use_health_potion():
-				AudioManager.play_sfx("health_potion")
+				Audio.play_sfx("health_potion")
 				_cooldown_left[index] = float(skill["cooldown_s"])
 				_detail.text = "%s restores %s HP." % [skill["name"], skill["heal_amount"]]
 			else:
@@ -222,7 +223,7 @@ func _try_auto_attack() -> void:
 	var skill := _skills[index]
 	if _hit_target(skill):
 		attacked.emit()
-		AudioManager.play_sfx("spear_jab")
+		Audio.play_sfx("spear_jab")
 		_cooldown_left[index] = float(skill["cooldown_s"])
 		_detail.text = "%s hits for %s." % [skill["name"], _attack_damage(skill)]
 		_refresh()
