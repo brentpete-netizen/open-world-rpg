@@ -53,4 +53,4 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-text = "WASD moves. Space jumps. Hold left-click to steer. Quick left-click targets or talks. Hold right-click to look around. Keys 1-4 use the skill bar. I opens inventory. E talks or trades."
+text = "WASD moves. Space jumps. Mouse 4 toggles auto-run. Hold left-click to steer. Quick left-click targets or talks. Hold right-click to look around. Keys 1-4 use the skill bar. I opens inventory. E talks or trades."

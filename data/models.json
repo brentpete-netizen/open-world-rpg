@@ -92,9 +92,23 @@
       "move_clip": "run"
     },
     "big_bad_01": {
-      "path": "",
-      "scale": 1.0
+      "path": "res://src/assets/models/enemies/Stag.gltf",
+      "scale": 1.7,
+      "yaw_deg": 180.0,
+      "offset": [0.0, 0.0, 0.0],
+      "idle": "Idle",
+      "walk": "Walk",
+      "run": "Gallop",
+      "attack": "Attack_Headbutt",
+      "move_clip": "walk",
+      "nameplate_y_m": 3.4
     }
+  },
+  "campfire": {
+    "path": "res://src/assets/models/nature/Campfire.glb",
+    "scale": 2.4,
+    "yaw_deg": 0.0,
+    "offset": [0.0, -0.55, 0.0]
   },
   "trees": [
     "res://src/assets/models/nature/Pine_1.gltf",

@@ -7,8 +7,9 @@
   "anim_move_threshold_mps": 0.15,
   "target_pick_radius_m": 1.35,
   "target_pick_height_m": 2.8,
-  "target_marker_radius_m": 0.85,
-  "target_marker_height_m": 0.06,
-  "target_marker_y_m": 0.05,
-  "target_marker_color": "#f0d36a"
+  "target_marker_radius_m": 0.95,
+  "target_marker_inner_radius_m": 0.72,
+  "target_marker_y_m": 0.06,
+  "target_marker_color": "#f0d36a",
+  "nameplate_y_m": 2.2
 }

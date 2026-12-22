@@ -9,6 +9,7 @@ var _level_left := 0.0
 var _death_label: Label
 var _time_label: Label
 var _target_label: Label
+var _auto_run_label: Label
 
 
 func _ready() -> void:
@@ -39,6 +40,7 @@ func _process(delta: float) -> void:
 			_level_label.visible = false
 	_refresh_time()
 	_refresh_target()
+	_refresh_auto_run()
 
 
 func _build() -> void:
@@ -131,6 +133,20 @@ func _build() -> void:
 	add_child(_target_label)
 	_refresh_target()
 
+	_auto_run_label = Label.new()
+	_auto_run_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_auto_run_label.offset_left = -120
+	_auto_run_label.offset_top = 132
+	_auto_run_label.offset_right = 120
+	_auto_run_label.offset_bottom = 156
+	_auto_run_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_auto_run_label.add_theme_color_override("font_color", Color(0.75, 0.95, 1))
+	_auto_run_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	_auto_run_label.add_theme_constant_override("shadow_offset_x", 1)
+	_auto_run_label.add_theme_constant_override("shadow_offset_y", 1)
+	add_child(_auto_run_label)
+	_refresh_auto_run()
+
 
 func _refresh() -> void:
 	var stats := _stats()
@@ -194,6 +210,16 @@ func _refresh_target() -> void:
 		_target_label.text = ""
 		return
 	_target_label.text = "Target: %s" % str(target.get("display_name"))
+
+
+func _refresh_auto_run() -> void:
+	if _auto_run_label == null:
+		return
+	var player := get_parent()
+	if player != null and bool(player.get("auto_run_on")):
+		_auto_run_label.text = "Auto-run"
+	else:
+		_auto_run_label.text = ""
 
 
 func _refresh_time() -> void:

@@ -38,10 +38,10 @@
   },
   {
     "id": "badger_pelt",
-    "name": "Badger Pelt",
+    "name": "Fox Pelt",
     "type": "loot_quest",
     "value_copper": 6,
-    "description": "Thick, striped fur from a Field Badger. Useful for quests or trade."
+    "description": "Soft russet fur from a Field Fox. Useful for quests or trade."
   },
   {
     "id": "wolf_pelt",

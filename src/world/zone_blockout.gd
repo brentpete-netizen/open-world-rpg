@@ -108,6 +108,7 @@ func _add_volume(entry: Dictionary) -> void:
 		root.set_meta("interact_id", str(entry["interact"]))
 	if str(entry.get("id", "")) == "campfire":
 		_add_campfire_light(root)
+		_try_campfire_visual(root)
 	add_child(root)
 	_try_npc_visual(root, str(entry.get("id", "")))
 
@@ -126,6 +127,18 @@ func _try_npc_visual(root: Node3D, volume_id: String) -> void:
 	visual.name = "ActorVisual"
 	root.add_child(visual)
 	visual.setup(entry)
+
+
+func _try_campfire_visual(root: Node3D) -> void:
+	var entry: Dictionary = _models.get("campfire", {})
+	if str(entry.get("path", "")).is_empty():
+		return
+	var model := VisualModels.instantiate_path(str(entry["path"]))
+	if model == null:
+		return
+	_hide_mesh_children(root)
+	VisualModels.apply_transform(model, entry)
+	root.add_child(model)
 
 
 func _add_campfire_light(root: Node3D) -> void:

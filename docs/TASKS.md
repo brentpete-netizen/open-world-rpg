@@ -40,6 +40,14 @@ Tickets landed by the initial commit are `done`. `attack_speed` is seconds betwe
 - **P1-CODE-REGEN** — [CODE] Always-on HP recovery around 2 HP/s for levels 1-5, and Spear Jab stops when the encounter ends. Status: `done`. Branch: `code/playtest-combat-zone-fixes`.
 - **P1-CODE-CLIFF** — [CODE] Connect the cliff and den ramps, add cliff and den faces, and raise jump height. Status: `done`. Branch: `code/playtest-combat-zone-fixes`.
 - **P1-DATA-SPACING** — [DATA] Spread Zone 1 badger and wolf spawns across the fields, path, and hills. Status: `done`. Branch: `code/playtest-combat-zone-fixes`.
+- **P1-CODE-HALO** — [CODE] Show a ground halo on the current target. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
+- **P1-CODE-RANGED-AGGRO** — [CODE] Ranged hits provoke enemies and hold chase until the leash breaks. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
+- **P1-DATA-FOX** — [DATA] Rename Field Badger to Field Fox and Badger Pelt to Fox Pelt in player-facing text. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
+- **P1-CODE-AUTORUN** — [CODE] Mouse button 4 toggles auto-run. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
+- **P1-CODE-STALKER-MODEL** — [CODE] Map the Cliff Stalker to the stag model. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
+- **P1-LORE-STALKER-QUEST** — [LORE] Zeelaah offers The Stalker on the Cliff after the den quest. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
+- **P1-CODE-ZEELAAH** — [CODE] Rename the Safe Haven quest NPC label to Zeelaah. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
+- **P1-CODE-CAMPFIRE-MODEL** — [CODE] Show a campfire model at Safe Haven. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
 
 ## Phase 2 — Zone 1 exits
 

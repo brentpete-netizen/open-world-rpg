@@ -14,8 +14,8 @@ Greybox axes: origin at the zone center, +X east, -Z north. Southwest is negativ
 
 Player spawn camp.
 
-- Campfire
-- First Quest NPC
+- Campfire, with the mapped campfire model
+- Zeelaah
 - Wagon Vendor
 - Guard
 
@@ -29,7 +29,7 @@ Dense evergreen pines. Authored shade triggers set `in_tree_shade`, which is the
 
 ### Strawberry Fields (south, across the stream)
 
-Low-level starter hunting ground. Field Badgers (`badger_01`) patrol here. Zone area id: `strawberry_fields`.
+Low-level starter hunting ground. Field Foxes (`badger_01`) patrol here. Zone area id: `strawberry_fields`.
 
 ### Wildlife Path and Hills (northwest and north)
 
@@ -41,9 +41,9 @@ Cave at the end of the wildlife path. The Den Mother (`wolf_alpha`) guards the d
 
 ### Rocky Cliff Overlook (east)
 
-Scenic vista over the Low Lands. The Cliff Stalker (`big_bad_01`) patrols from the northeast to this overlook, pauses to survey the valley, then patrols back. That loop is the `patrol_pause_overlook` behavior. Zone area id: `rocky_cliff_overlook`.
+Scenic vista over the Low Lands. The Cliff Stalker (`big_bad_01`) uses the stag model and patrols from the northeast to this overlook, pauses to survey the valley, then patrols back. That loop is the `patrol_pause_overlook` behavior. Zone area id: `rocky_cliff_overlook`.
 
-The Cliff Stalker is a landmark the player can see and avoid. It is not the target of the first quest.
+The Cliff Stalker is the kill target of **The Stalker on the Cliff**, after the den quest. Players can see it and avoid it until they take that quest.
 
 ## Future zone portals
 
@@ -57,7 +57,8 @@ Locked and blocked through Phase 2. They are visible. No destination is loaded.
 
 ## Quests
 
-Spoken lines, counts, and rewards are in `data/quests.json`. The First Quest NPC at Safe Haven gives both.
+Spoken lines, counts, and rewards are in `data/quests.json`. Zeelaah at Safe Haven gives all three.
 
-- **Pests in the Berries.** Field Badgers in the strawberry fields, across the stream. Bring back 3 pelts.
-- **The Den in the Hills.** After the berry quest. Follow the wildlife path north and kill the Den Mother. The overlook and the Cliff Stalker stay a warning, not an objective.
+- **Pests in the Berries.** Field Foxes in the strawberry fields, across the stream. Bring back 3 Fox Pelts.
+- **The Den in the Hills.** After the berry quest. Follow the wildlife path north and kill the Den Mother.
+- **The Stalker on the Cliff.** After the den quest, at level 4. Climb the eastern overlook and kill the Cliff Stalker.

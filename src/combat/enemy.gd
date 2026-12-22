@@ -35,6 +35,7 @@ var _wander_target := Vector3.ZERO
 var _label: Label3D
 var _marker: MeshInstance3D
 var _combat: Dictionary = {}
+var _provoked := false
 
 
 func configure(row: Dictionary, combat: Dictionary, spawn: Dictionary) -> void:
@@ -90,7 +91,7 @@ func _ready() -> void:
 	_wander_target = home
 	_label = Label3D.new()
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.position = Vector3(0, 2.2, 0)
+	_label.position = Vector3(0, float(_combat["nameplate_y_m"]), 0)
 	_label.font_size = 48
 	_label.pixel_size = 0.01
 	_label.outline_size = 8
@@ -140,6 +141,7 @@ func _inside_safe_zone() -> bool:
 
 func _begin_leash() -> void:
 	_state = State.LEASH
+	_provoked = false
 	hp = max_hp
 	_flash = ""
 	_wait = 0.0
@@ -183,7 +185,7 @@ func _tick_chase(player: Node3D) -> void:
 		_state = State.ATTACK
 		_attack_timer = 0.0
 		return
-	if distance > aggro_radius:
+	if distance > aggro_radius and not _provoked:
 		_state = State.PATROL
 		return
 	_move_toward(player.global_position)
@@ -205,8 +207,17 @@ func _tick_attack(delta: float, player: Node3D) -> void:
 
 
 func drop_aggro() -> void:
+	_provoked = false
 	if _state == State.CHASE or _state == State.ATTACK:
 		_begin_leash()
+
+
+func provoke() -> void:
+	if hp <= 0.0 or _state == State.LEASH:
+		return
+	_provoked = true
+	if _state != State.ATTACK:
+		_state = State.CHASE
 
 
 func take_damage(amount: float) -> void:
@@ -216,6 +227,8 @@ func take_damage(amount: float) -> void:
 	_flash = "-%s" % amount
 	if hp <= 0.0:
 		_die()
+		return
+	provoke()
 
 
 func _hit_player(player: Node3D) -> void:
@@ -341,6 +354,11 @@ func set_targeted(active: bool) -> void:
 		_marker.visible = active
 
 
+func set_nameplate_y(height: float) -> void:
+	if _label != null:
+		_label.position.y = height
+
+
 func _add_pick_body() -> void:
 	var area := Area3D.new()
 	area.name = "TargetPick"
@@ -361,10 +379,9 @@ func _add_pick_body() -> void:
 func _add_marker() -> void:
 	_marker = MeshInstance3D.new()
 	_marker.name = "TargetMarker"
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = float(_combat["target_marker_radius_m"])
-	mesh.bottom_radius = mesh.top_radius
-	mesh.height = float(_combat["target_marker_height_m"])
+	var mesh := TorusMesh.new()
+	mesh.outer_radius = float(_combat["target_marker_radius_m"])
+	mesh.inner_radius = float(_combat["target_marker_inner_radius_m"])
 	_marker.mesh = mesh
 	_marker.position = Vector3(0.0, float(_combat["target_marker_y_m"]), 0.0)
 	var material := StandardMaterial3D.new()

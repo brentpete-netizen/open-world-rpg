@@ -82,4 +82,6 @@ func _spawn_enemy() -> void:
 			visual.name = "ActorVisual"
 			enemy.add_child(visual)
 			visual.setup(visual_entry)
+			if visual_entry.has("nameplate_y_m") and enemy.has_method("set_nameplate_y"):
+				enemy.set_nameplate_y(float(visual_entry["nameplate_y_m"]))
 	_enemy = enemy

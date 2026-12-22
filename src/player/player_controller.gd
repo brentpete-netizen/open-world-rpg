@@ -24,6 +24,7 @@ var _press_seconds := 0.0
 var _saved_mouse_position := Vector2.ZERO
 var _return_tween: Tween
 var current_target: Node3D = null
+var auto_run_on := false
 var _anim_move_threshold_mps := 0.0
 
 
@@ -122,6 +123,9 @@ func _on_mouse_button(button: InputEventMouseButton) -> void:
 		else:
 			return
 		get_viewport().set_input_as_handled()
+	elif button.button_index == MOUSE_BUTTON_XBUTTON1 and button.pressed:
+		auto_run_on = not auto_run_on
+		get_viewport().set_input_as_handled()
 
 
 func _on_mouse_motion(motion: InputEventMouseMotion) -> void:
@@ -196,6 +200,7 @@ func _stop_camera_return() -> void:
 
 func _on_died() -> void:
 	_yaw = rotation.y
+	auto_run_on = false
 	clear_target()
 
 
@@ -262,7 +267,11 @@ func _physics_process(delta: float) -> void:
 	if stats != null and stats.has_method("is_dead") and stats.is_dead():
 		velocity = Vector3.ZERO
 		return
+	if auto_run_on and Input.is_action_pressed("move_back"):
+		auto_run_on = false
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if auto_run_on:
+		input_dir.y = -1.0
 	var direction := global_transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)
 	velocity.x = direction.x * _move_speed_mps
 	velocity.z = direction.z * _move_speed_mps

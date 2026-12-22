@@ -17,8 +17,8 @@
       "item_ids": ["iron_tipped_spear"]
     },
     "dialogue": {
-      "offer": "Badgers have crossed the stream and are tearing up the strawberry fields. Clear out three of them and bring me their pelts—I've got a proper iron-tipped spear with your name on it.",
-      "in_progress": "Still hearing them rustling in the berry rows across the stream. Bring me three pelts when you're done.",
+      "offer": "Foxes have crossed the stream and are tearing up the strawberry fields. Clear out three of them and bring me their pelts—I've got a proper iron-tipped spear with your name on it.",
+      "in_progress": "Still hearing them rustling in the berry rows across the stream. Bring me three Fox Pelts when you're done.",
       "complete": "That'll keep the harvest safe for another week. Take this spear—you'll need it if you head up toward the hills."
     }
   },
@@ -42,7 +42,30 @@
     "dialogue": {
       "offer": "The Timber Wolves have grown bold along the wildlife path. Follow it north into the hills and take down the Den Mother. Use the pine shade to catch your breath if they swarm you.",
       "in_progress": "The Den Mother waits at the mouth of the wolf den in the northern hills. Watch your flanks.",
-      "complete": "Well done, Ranger. The northern trail is safer now—though I'd still steer clear of whatever stalks that eastern cliff."
+      "complete": "Well done, Ranger. The northern trail is safer now. When you're ready, the eastern cliff still has a stalker that needs dealing with."
+    }
+  },
+  {
+    "id": "q_cliff_stalker",
+    "title": "The Stalker on the Cliff",
+    "giver_npc": "first_quest_npc",
+    "location": "safe_haven_camp",
+    "min_level": 4,
+    "prerequisite_quest_id": "q_wolf_den",
+    "objective": {
+      "type": "kill",
+      "target_enemy_id": "big_bad_01",
+      "required_count": 1
+    },
+    "rewards": {
+      "xp": 250,
+      "copper": 60,
+      "item_ids": ["travelers_cloak"]
+    },
+    "dialogue": {
+      "offer": "That Cliff Stalker has been watching the valley from the eastern overlook. Climb the rocky path and put it down. Take this seriously—it hits far harder than the wolves.",
+      "in_progress": "The stalker still patrols the eastern cliff. Use the ramp on the west face of the overlook, and don't let it corner you.",
+      "complete": "The valley can breathe easier. Take this cloak—the cliff wind is colder than it looks."
     }
   }
 ]
