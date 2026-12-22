@@ -1,5 +1,7 @@
 {
   "enemy_attack_range_m": 2.0,
   "enemy_move_speed_mps": 3.5,
-  "enemy_gravity": 9.8
+  "enemy_gravity": 9.8,
+  "kill_copper_min": 3,
+  "kill_copper_max": 8
 }

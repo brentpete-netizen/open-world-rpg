@@ -40,8 +40,12 @@ func _place_player(data: Dictionary) -> void:
 	var spawn: Dictionary = data["spawn"]
 	var at: Array = spawn["position"]
 	player.position = _vec(at)
+	var yaw := 0.0
 	if spawn.has("yaw_deg"):
-		player.rotation_degrees.y = float(spawn["yaw_deg"])
+		yaw = deg_to_rad(float(spawn["yaw_deg"]))
+		player.rotation.y = yaw
+	if player.has_method("remember_spawn"):
+		player.remember_spawn(player.global_position, yaw)
 
 
 func _add_volume(entry: Dictionary) -> void:
@@ -69,6 +73,9 @@ func _add_volume(entry: Dictionary) -> void:
 		)
 	root.add_child(_mesh_for(entry))
 	_add_label(root, str(entry.get("label", "")), _top_offset(entry))
+	if entry.has("interact"):
+		root.add_to_group("interactable")
+		root.set_meta("interact_id", str(entry["interact"]))
 	add_child(root)
 
 

@@ -13,7 +13,8 @@ A single-player ranger moves through a small sunlit wilderness, hunting wildlife
 - Mouse and keyboard.
 - Real-time combat. Spear Jab toggles a continuous melee auto-attack while a hostile is in range.
 - Keys 1–4 use the action bar loaded from `data/skills.json`.
-- Camera: third-person follow. Free cursor by default. Hold left-click to steer the walk direction. A quick left-click targets an enemy. Hold right-click to look around while movement stays on the saved heading. Release swings the camera back behind the character.
+- I opens the inventory. E interacts with a nearby NPC or the wagon.
+- Camera: third-person follow. Free cursor by default. Hold left-click to steer the walk direction. A quick left-click targets an enemy, or talks to an NPC or the wagon within interact range. Hold right-click to look around while movement stays on the saved heading. Release swings the camera back behind the character.
 
 ## Presentation
 
@@ -35,10 +36,12 @@ Stats, prices, cooldowns, ranges, and enemy numbers are not hardcoded. They load
 - `data/skills.json` is the ranger action bar, slots 1–4. The field `resource_cost` is stamina.
 - `data/items.json` is the item catalog. `value_copper` is the price in copper.
 - `data/quests.json` holds objectives, rewards, level gates, and spoken lines.
-- `data/player.json` holds walk speed, jump velocity, gravity, mouse sensitivity, the camera boom, the left-click steer threshold, and the camera return time. It does not hold max HP or the stamina pool.
-- `data/zones/briarwood_overlook.json` holds the greybox volumes and the camp spawn.
+- `data/player.json` holds walk speed, jump velocity, gravity, mouse sensitivity, the camera boom, the left-click steer threshold, the camera return time, interact range, starting level, starting max HP, starting copper, the level 1–5 XP table, and the starting kit.
+- `data/loot.json` maps an enemy id to the item that enemy drops.
+- `data/combat.json` holds enemy attack range, move speed, gravity, and the copper dropped on a kill.
+- `data/zones/zone_01.json` holds the Zone 1 greybox volumes, interact markers, and the camp spawn.
 
-Player max HP is not set. The stamina pool size is not set. Do not invent either number in code or in this document's tables. Add them to data when they are decided.
+Level 1 max HP is 100. Starting copper is 0. The stamina pool size is not set. Do not invent the stamina pool in code or in this document's tables. Add it to data when it is decided.
 
 ## Ranger starter kit
 
@@ -49,9 +52,9 @@ Player max HP is not set. The stamina pool size is not set. Do not invent either
 | 3 | Nature's Repose | `buff_conditional_heal` | 15 s buff. Heals 4 HP every 1.5 s. 20 s cooldown. Ticks only while `in_tree_shade` is true. |
 | 4 | Health Potion | `consumable_heal` | Restores 40 HP immediately. 15 s cooldown. |
 
-Nature's Repose uses authored shade triggers under the pines in the center of Briarwood Overlook. Those volumes are not in the greybox yet, so `in_tree_shade` stays false and the heal does not tick.
+Nature's Repose uses authored shade triggers under the pines in the center of Briarwood Overlook. The buff ticks only while `in_tree_shade` is true.
 
-The action bar reads `data/skills.json` and does not invent a target, a stamina pool, or max HP. Spear Jab toggles on and off and deals no damage. Thrown Spear shows its stamina cost and spends nothing. The Health Potion shows its heal and leaves HP unchanged.
+The action bar reads `data/skills.json`. Spear Jab and Thrown Spear damage the current target when it is in range. Damage is the skill damage plus base damage plus the equipped weapon's `damage_bonus`. Thrown Spear still spends no stamina, because the pool size is unset. Nature's Repose and the Health Potion change HP, up to max HP. A Health Potion is consumed from the bag.
 
 The Health Potion lives in two files. `data/skills.json` is the action-bar use: slot 4, heal 40, cooldown 15 s. `data/items.json` is the stack the wagon sells: heal 40, 10 copper, `vendor_stock`. The heal amounts match. Price and stock stay on the item.
 
@@ -59,15 +62,15 @@ The Health Potion lives in two files. `data/skills.json` is the action-bar use: 
 
 The starter weapon is the Weathered Hunting Spear (`wooden_spear`). It is held in `main_hand`. Its `damage_bonus` is 0, so Spear Jab stays 12 and Thrown Spear stays 16. `damage_bonus` adds to both of those skills while that spear is equipped. The Iron-Tipped Spear adds 3. Neither spear has `vendor_stock`, so the wagon does not sell them. The iron spear is the reward for **Pests in the Berries**.
 
-The Traveler's Cloak is `back` armor with `max_hp_bonus` 15. The wagon sells it for 30 copper. Player max HP is still unset, so the bonus is stored and not applied.
+The Traveler's Cloak is `back` armor with `max_hp_bonus` 15. The wagon sells it for 30 copper. Equipping it raises max HP by 15.
 
-`value_copper` is the price. The wagon sells items marked `vendor_stock` at that price. It pays that price for a Badger Pelt (6) and a Timber Wolf Pelt (12). There is no separate sell rate. Starting copper is still unset.
+`value_copper` is the price. The wagon sells items marked `vendor_stock` at that price. It pays that price for a Badger Pelt (6) and a Timber Wolf Pelt (12). There is no separate sell rate. Starting copper is 0. Wagon stock counts are still unset, so this pass sells those items with no stock limit.
 
-The Badger Pelt is quest loot (`loot_quest`). A `collect_from_kill` objective grants one of its `item_id` each time `target_enemy_id` dies. **Pests in the Berries** grants one Badger Pelt per Field Badger (`badger_01`) until 3 are turned in. The Timber Wolf Pelt is trade loot (`loot`) and still has no drop.
+A kill awards the enemy's `xp_reward`, 3–8 copper, and the item in `data/loot.json` when that enemy has a drop. Field Badgers drop a Badger Pelt. Timber Wolves and the Den Mother drop a Timber Wolf Pelt. The Cliff Stalker drops no pelt. **Pests in the Berries** counts Badger Pelts in the bag and removes 3 on turn-in.
 
 ## Quests
 
-Both quests are given by `first_quest_npc` at Safe Haven. Spoken lines stay in `data/quests.json`. There is no player level curve yet, so `min_level` is stored and not enforced in this pass. `rewards.xp` and `rewards.copper` are payouts. Each entry in `rewards.item_ids` grants one item, so two `health_potion` entries grant two potions.
+Both quests are given by `first_quest_npc` at Safe Haven. Spoken lines stay in `data/quests.json`. The ranger starts at level 1. The XP needed to leave levels 1–4 is 100, 250, 450, and 700. Level 5 is the cap for this table. A level-up restores HP to full, adds 20 max HP and 2 base damage, and shows `LEVEL UP!`. `min_level` is enforced. `rewards.xp` and `rewards.copper` are payouts. Each entry in `rewards.item_ids` grants one item, so two `health_potion` entries grant two potions.
 
 - **Pests in the Berries** (`q_strawberry_badgers`), minimum level 1. Collect 3 Badger Pelts from Field Badgers across the stream. Rewards 50 XP, 15 copper, and the Iron-Tipped Spear.
 - **The Den in the Hills** (`q_wolf_den`), minimum level 3, after Pests in the Berries is complete. Kill the Den Mother (`wolf_alpha`) once. Rewards 150 XP, 40 copper, and two Health Potions. The Cliff Stalker stays off this quest. The offer line points the ranger at pine shade if the wolves swarm.
@@ -86,6 +89,6 @@ The Cliff Stalker is a landmark, not the first quest kill. It patrols from the n
 
 ## What this version does not include
 
-- Player max HP and stamina pool size.
-- Starting copper, and how many potions and cloaks the wagon carries.
+- Stamina pool size.
+- How many potions and cloaks the wagon carries.
 - Loaded destinations for the Low Lands, Goblin Camp, and Lake portals. Those exits stay locked through Phase 2.

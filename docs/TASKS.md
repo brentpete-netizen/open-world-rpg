@@ -25,13 +25,16 @@ Tickets landed by the initial commit are `done`. Enemy rows in `data/enemies.csv
 - **P1-CODE-STALKER** — [CODE] Cliff Stalker patrol from the northeast to the overlook, pause to survey the valley, and return. Status: `done`. Branch: `code/zone1-greybox`.
 - **P1-DATA-ENCOUNTERS** — [DATA] Zone 1 encounter counts and placements. Three Field Badgers, three Timber Wolves, one Den Mother, one Cliff Stalker. Status: `done`. Branch: `code/zone1-greybox`.
 - **P1-LORE-QUEST** — [LORE] Quest lines for Pests in the Berries and The Den in the Hills, in `data/quests.json`. Status: `done`. Branch: `lore/first-quest`.
+- **P1-CODE-PROGRESSION** — [CODE] Player level, XP, copper, max HP, and kill loot. Level 1 max HP is 100. Starting copper is 0. Status: `done`. Branch: `code/zone1-rpg-loop`.
+- **P1-CODE-INVENTORY** — [CODE] Inventory and equipment on I. Start with the wooden spear and 2 Health Potions. Status: `done`. Branch: `code/zone1-rpg-loop`.
+- **P1-CODE-QUESTS** — [CODE] Accept and turn in the Safe Haven quests, with a HUD tracker. Status: `done`. Branch: `code/zone1-rpg-loop`.
 - **P1-REVIEW-COMBAT** — [REVIEW] Playtest combat and the shade heal. Status: `todo`. Branch: `review/combat-playtest`.
 
 ## Phase 2 — Zone 1 exits
 
 - **P2-CODE-PORTALS** — [CODE] Three locked portals: Low Lands (southeast), Goblin Camp (southwest edge), and Lake (northeast). No destination loaded. Status: `todo`. Branch: `code/locked-portals`.
-- **P2-CODE-VENDOR** — [CODE] Wagon Vendor inventory. Status: `todo`. Branch: `code/wagon-vendor`.
+- **P2-CODE-VENDOR** — [CODE] Wagon Vendor inventory. Status: `done`. Branch: `code/zone1-rpg-loop`.
 - **P2-DATA-ITEMS** — [DATA] Item catalog: spears, Traveler's Cloak, Health Potion price, and pelts. Status: `done`. Branch: `data/item-catalog`.
-- **P2-DATA-STOCK** — [DATA] Starting copper, and how many Health Potions and Traveler's Cloaks the wagon carries. The Health Potion price is 10 copper in `data/items.json`. Status: `todo`. Branch: `data/potion-stock`.
+- **P2-DATA-STOCK** — [DATA] How many Health Potions and Traveler's Cloaks the wagon carries. Starting copper is 0. The Health Potion price is 10 copper in `data/items.json`. Status: `todo`. Branch: `data/potion-stock`.
 - **P2-LORE-PORTALS** — [LORE] Portal tease lines. Status: `todo`. Branch: `lore/portal-tease`.
 - **P2-REVIEW-SLICE** — [REVIEW] Zone 1 vertical-slice pass. Status: `todo`. Branch: `review/vertical-slice`.

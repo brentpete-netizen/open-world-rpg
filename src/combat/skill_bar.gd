@@ -24,6 +24,9 @@ func _ready() -> void:
 	_cooldown_left.resize(_skills.size())
 	_cooldown_left.fill(0.0)
 	_build_bar()
+	var stats := _stats()
+	if stats != null:
+		stats.inventory_changed.connect(_refresh)
 
 
 func set_in_tree_shade(active: bool) -> void:
@@ -102,11 +105,14 @@ func _process(delta: float) -> void:
 			_repose_tick -= delta
 			if _repose_tick <= 0.0:
 				_repose_tick = float(_repose["tick_interval_s"])
-				_detail.text = "%s restores %s HP. Max HP is unset, so HP does not change." % [
-					_repose["name"], _repose["heal_per_tick"]
-				]
+				var stats := _stats()
+				if stats != null:
+					stats.heal(float(_repose["heal_per_tick"]))
+				_detail.text = "%s restores %s HP." % [_repose["name"], _repose["heal_per_tick"]]
 		if _repose_left <= 0.0:
 			_repose = {}
+	if _auto_attack_on:
+		_try_auto_attack()
 	if changed:
 		_refresh()
 
@@ -129,14 +135,18 @@ func _activate(index: int) -> void:
 		"melee_auto_attack":
 			_auto_attack_on = not _auto_attack_on
 			if _auto_attack_on:
-				_detail.text = "%s on. No target, so it deals no damage." % skill["name"]
+				_detail.text = "%s on." % skill["name"]
+				_try_auto_attack()
 			else:
 				_detail.text = "%s off." % skill["name"]
 		"ranged_pull":
-			_cooldown_left[index] = float(skill["cooldown_s"])
-			_detail.text = "%s costs %s stamina. No pool is set, so nothing is spent." % [
-				skill["name"], skill["resource_cost"]
-			]
+			if not _hit_target(skill):
+				_detail.text = "%s needs a target in range." % skill["name"]
+			else:
+				_cooldown_left[index] = float(skill["cooldown_s"])
+				_detail.text = "%s hits for %s. Stamina is still unset, so nothing is spent." % [
+					skill["name"], _attack_damage(skill)
+				]
 		"buff_conditional_heal":
 			_cooldown_left[index] = float(skill["cooldown_s"])
 			_repose = skill
@@ -148,10 +158,14 @@ func _activate(index: int) -> void:
 			else:
 				_detail.text = "%s is active." % skill["name"]
 		"consumable_heal":
-			_cooldown_left[index] = float(skill["cooldown_s"])
-			_detail.text = "%s would restore %s HP. Max HP is unset, so HP does not change." % [
-				skill["name"], skill["heal_amount"]
-			]
+			var stats := _stats()
+			if stats == null or stats.item_count("health_potion") <= 0:
+				_detail.text = "No Health Potion left."
+			elif stats.use_health_potion():
+				_cooldown_left[index] = float(skill["cooldown_s"])
+				_detail.text = "%s restores %s HP." % [skill["name"], skill["heal_amount"]]
+			else:
+				_detail.text = "No Health Potion left."
 		_:
 			_cooldown_left[index] = float(skill.get("cooldown_s", 0.0))
 			_detail.text = "%s is ready." % skill["name"]
@@ -164,8 +178,71 @@ func _refresh() -> void:
 		var line := "%s  %s" % [skill["slot"], skill["name"]]
 		if str(skill.get("type", "")) == "melee_auto_attack":
 			line += "\n" + ("ON" if _auto_attack_on else "OFF")
+		elif str(skill.get("type", "")) == "consumable_heal":
+			var stats := _stats()
+			var count := 0
+			if stats != null:
+				count = stats.item_count("health_potion")
+			if _cooldown_left[i] > 0.0:
+				line += "\n%.1f s  x%s" % [_cooldown_left[i], count]
+			else:
+				line += "\nx%s" % count
 		elif _cooldown_left[i] > 0.0:
 			line += "\n%.1f s" % _cooldown_left[i]
 		else:
 			line += "\nReady"
 		_slot_labels[i].text = line
+
+
+func _try_auto_attack() -> void:
+	if _skills.is_empty():
+		return
+	var index := 0
+	for i in _skills.size():
+		if str(_skills[i].get("type", "")) == "melee_auto_attack":
+			index = i
+			break
+	if _cooldown_left[index] > 0.0:
+		return
+	var skill := _skills[index]
+	if _hit_target(skill):
+		_cooldown_left[index] = float(skill["cooldown_s"])
+		_detail.text = "%s hits for %s." % [skill["name"], _attack_damage(skill)]
+		_refresh()
+
+
+func _hit_target(skill: Dictionary) -> bool:
+	var target := _target()
+	if target == null:
+		return false
+	var player := get_parent() as Node3D
+	if player == null:
+		return false
+	if player.global_position.distance_to(target.global_position) > float(skill.get("range_m", 0)):
+		return false
+	if not target.has_method("take_damage"):
+		return false
+	target.take_damage(_attack_damage(skill))
+	return true
+
+
+func _attack_damage(skill: Dictionary) -> float:
+	var stats := _stats()
+	var base := float(skill.get("damage", 0))
+	if stats == null:
+		return base
+	return stats.attack_damage(base)
+
+
+func _target() -> Node3D:
+	var player := get_parent()
+	if player == null:
+		return null
+	var target = player.get("current_target")
+	if target == null or not is_instance_valid(target):
+		return null
+	return target as Node3D
+
+
+func _stats() -> Node:
+	return get_parent().get_node_or_null("PlayerStats")

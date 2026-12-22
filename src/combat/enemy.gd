@@ -10,6 +10,7 @@ var display_name := ""
 var max_hp := 0.0
 var hp := 0.0
 var damage_amount := 0.0
+var xp_reward := 0
 var attack_speed := 1.0
 var aggro_radius := 0.0
 var leash_radius := 0.0
@@ -38,6 +39,7 @@ func configure(row: Dictionary, combat: Dictionary, spawn: Dictionary) -> void:
 	max_hp = float(row["hp"])
 	hp = max_hp
 	damage_amount = float(row["damage"])
+	xp_reward = int(row["xp_reward"])
 	attack_speed = float(row["attack_speed"])
 	aggro_radius = float(row["aggro_radius"])
 	leash_radius = float(row["leash_radius"])
@@ -188,6 +190,38 @@ func _tick_attack(delta: float, player: Node3D) -> void:
 	if _attack_timer <= 0.0:
 		_attack_timer = attack_speed
 		_flash = "%s" % damage_amount
+		_hit_player(player)
+
+
+func take_damage(amount: float) -> void:
+	if hp <= 0.0 or amount <= 0.0:
+		return
+	hp = maxf(hp - amount, 0.0)
+	_flash = "-%s" % amount
+	if hp <= 0.0:
+		_die()
+
+
+func _hit_player(player: Node3D) -> void:
+	if player == null:
+		return
+	var stats := player.get_node_or_null("PlayerStats")
+	if stats != null and stats.has_method("take_damage"):
+		stats.take_damage(damage_amount)
+
+
+func _die() -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	if player != null:
+		var stats := player.get_node_or_null("PlayerStats")
+		if stats != null and stats.has_method("award_kill"):
+			stats.award_kill(enemy_id, xp_reward)
+		var quests := player.get_node_or_null("QuestLog")
+		if quests != null and quests.has_method("note_kill"):
+			quests.note_kill(enemy_id)
+		if player.get("current_target") == self:
+			player.current_target = null
+	queue_free()
 
 
 func _tick_leash() -> void:

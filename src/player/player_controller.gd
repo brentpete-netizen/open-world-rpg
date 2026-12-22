@@ -43,6 +43,11 @@ func _ready() -> void:
 	_yaw = rotation.y
 	add_to_group("player")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var stats := get_node_or_null("PlayerStats")
+	if stats != null and stats.has_method("remember_spawn"):
+		stats.remember_spawn(global_position, rotation.y)
+	if stats != null and stats.has_signal("died"):
+		stats.died.connect(_on_died)
 
 
 func _load_player_data() -> Dictionary:
@@ -77,6 +82,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_mouse_button(button: InputEventMouseButton) -> void:
+	var interaction := get_node_or_null("Interaction")
+	if interaction != null and interaction.has_method("ui_blocks_world") and interaction.ui_blocks_world():
+		return
 	if button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed:
 			if _hold != Hold.NONE:
@@ -176,7 +184,24 @@ func _stop_camera_return() -> void:
 	_return_tween = null
 
 
+func _on_died() -> void:
+	_yaw = rotation.y
+	current_target = null
+
+
+func remember_spawn(at: Vector3, yaw: float) -> void:
+	var stats := get_node_or_null("PlayerStats")
+	if stats != null and stats.has_method("remember_spawn"):
+		stats.remember_spawn(at, yaw)
+	global_position = at
+	rotation.y = yaw
+	_yaw = yaw
+
+
 func _select_enemy_under_cursor(mouse_position: Vector2) -> void:
+	var interaction := get_node_or_null("Interaction")
+	if interaction != null and interaction.has_method("try_click") and interaction.try_click(mouse_position):
+		return
 	var camera := $SpringArm3D/Camera3D as Camera3D
 	var origin := camera.project_ray_origin(mouse_position)
 	var normal := camera.project_ray_normal(mouse_position)

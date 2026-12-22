@@ -1,7 +1,14 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://src/combat/skill_bar.gd" id="2_skills"]
+[ext_resource type="Script" path="res://src/player/player_stats.gd" id="3_stats"]
+[ext_resource type="Script" path="res://src/quests/quest_log.gd" id="4_quests"]
+[ext_resource type="Script" path="res://src/ui/hud.gd" id="5_hud"]
+[ext_resource type="Script" path="res://src/ui/inventory_panel.gd" id="6_inventory"]
+[ext_resource type="Script" path="res://src/ui/dialogue_panel.gd" id="7_dialogue"]
+[ext_resource type="Script" path="res://src/ui/vendor_panel.gd" id="8_vendor"]
+[ext_resource type="Script" path="res://src/world/interaction.gd" id="9_interact"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_body"]
 radius = 0.35
@@ -38,3 +45,24 @@ current = true
 
 [node name="SkillBar" type="CanvasLayer" parent="."]
 script = ExtResource("2_skills")
+
+[node name="PlayerStats" type="Node" parent="."]
+script = ExtResource("3_stats")
+
+[node name="QuestLog" type="Node" parent="."]
+script = ExtResource("4_quests")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("5_hud")
+
+[node name="InventoryPanel" type="CanvasLayer" parent="."]
+script = ExtResource("6_inventory")
+
+[node name="DialoguePanel" type="CanvasLayer" parent="."]
+script = ExtResource("7_dialogue")
+
+[node name="VendorPanel" type="CanvasLayer" parent="."]
+script = ExtResource("8_vendor")
+
+[node name="Interaction" type="Node" parent="."]
+script = ExtResource("9_interact")
