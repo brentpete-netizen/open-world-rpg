@@ -1,6 +1,7 @@
 extends Node
 
 signal quests_changed
+signal quest_turned_in
 
 const QUESTS_PATH := "res://data/quests.json"
 
@@ -114,7 +115,30 @@ func turn_in(quest_id: String) -> void:
 			stats.add_item(str(item_id), 1)
 		_completed[quest_id] = true
 		quests_changed.emit()
+		quest_turned_in.emit()
 		return
+
+
+func export_state() -> Dictionary:
+	return {
+		"accepted": _accepted.keys(),
+		"completed": _completed.keys(),
+		"kills": _kills.duplicate(),
+	}
+
+
+func apply_state(data: Dictionary) -> void:
+	_accepted.clear()
+	_completed.clear()
+	_kills.clear()
+	for quest_id in data.get("accepted", []):
+		_accepted[str(quest_id)] = true
+	for quest_id in data.get("completed", []):
+		_completed[str(quest_id)] = true
+	var kills: Dictionary = data.get("kills", {})
+	for quest_id in kills.keys():
+		_kills[str(quest_id)] = int(kills[quest_id])
+	quests_changed.emit()
 
 
 func objective_complete(quest: Dictionary) -> bool:

@@ -32,14 +32,14 @@ Zones do not fork core systems. Movement, camera, combat, inventory, interaction
 
 Stats, prices, cooldowns, ranges, and enemy numbers are not hardcoded. They load from `/data/`.
 
-- `data/enemies.csv` holds Briarwood Overlook enemies. `attack_speed` is seconds between attacks. A higher number is a slower swing. `leash_radius` is how far that enemy will chase from home.
+- `data/enemies.csv` holds Briarwood Overlook enemies. `attack_speed` is seconds between attacks. A higher number is a slower swing. `leash_radius` is how far that enemy will chase from home. `respawn_time_s` is how long that enemy stays dead before returning to its home spawn.
 - `data/skills.json` is the ranger action bar, slots 1–4. The field `resource_cost` is stamina.
 - `data/items.json` is the item catalog. `value_copper` is the price in copper.
 - `data/quests.json` holds objectives, rewards, level gates, and spoken lines.
-- `data/player.json` holds walk speed, jump velocity, gravity, mouse sensitivity, the camera boom, the left-click steer threshold, the camera return time, interact range, starting level, starting max HP, starting copper, the level 1–5 XP table, and the starting kit.
+- `data/player.json` holds walk speed, jump velocity, gravity, mouse sensitivity, the camera boom, the left-click steer threshold, the camera return time, interact range, starting level, starting max HP, starting copper, the level 1–5 XP table, the starting kit, and the death overlay time.
 - `data/loot.json` maps an enemy id to the item that enemy drops.
 - `data/combat.json` holds enemy attack range, move speed, gravity, and the copper dropped on a kill.
-- `data/zones/zone_01.json` holds the Zone 1 greybox volumes, interact markers, and the camp spawn.
+- `data/zones/zone_01.json` holds the Zone 1 greybox volumes, interact markers, the camp spawn, the campfire respawn point, and the enemy spawn rows.
 
 Level 1 max HP is 100. Starting copper is 0. The stamina pool size is not set. Do not invent the stamina pool in code or in this document's tables. Add it to data when it is decided.
 
@@ -73,17 +73,17 @@ A kill awards the enemy's `xp_reward`, 3–8 copper, and the item in `data/loot.
 Both quests are given by `first_quest_npc` at Safe Haven. Spoken lines stay in `data/quests.json`. The ranger starts at level 1. The XP needed to leave levels 1–4 is 100, 250, 450, and 700. Level 5 is the cap for this table. A level-up restores HP to full, adds 20 max HP and 2 base damage, and shows `LEVEL UP!`. `min_level` is enforced. `rewards.xp` and `rewards.copper` are payouts. Each entry in `rewards.item_ids` grants one item, so two `health_potion` entries grant two potions.
 
 - **Pests in the Berries** (`q_strawberry_badgers`), minimum level 1. Collect 3 Badger Pelts from Field Badgers across the stream. Rewards 50 XP, 15 copper, and the Iron-Tipped Spear.
-- **The Den in the Hills** (`q_wolf_den`), minimum level 3, after Pests in the Berries is complete. Kill the Den Mother (`wolf_alpha`) once. Rewards 150 XP, 40 copper, and two Health Potions. The Cliff Stalker stays off this quest. The offer line points the ranger at pine shade if the wolves swarm.
+- **The Den in the Hills** (`q_wolf_den`), minimum level 2, after Pests in the Berries is complete. Kill the Den Mother (`wolf_alpha`) once. Rewards 150 XP, 40 copper, and two Health Potions. The Cliff Stalker stays off this quest. The offer line points the ranger at pine shade if the wolves swarm.
 
 ## Safe Haven
 
-Safe Haven is the player spawn, inland in the southwest of Briarwood Overlook. It has a campfire, the First Quest NPC, the Wagon Vendor, and a Guard. The Goblin Camp portal is on the southwest edge, outside this camp.
+Safe Haven is the player spawn, inland in the southwest of Briarwood Overlook. It has a campfire, the First Quest NPC, the Wagon Vendor, and a Guard. The Goblin Camp portal is on the southwest edge, outside this camp. At 0 HP the ranger sees `You have fallen...` for 2 seconds, enemies drop aggro, and the ranger wakes at the campfire with full HP. Esc opens a pause menu with Save, Load, and Quit. The save file is `user://savegame.json`.
 
 Enemies that are pulled into the camp leash and reset. That reset is separate from each enemy's `leash_radius`. The camp is not a damage-immune bubble, and weapons are not forced to stay sheathed.
 
 ## The first threat and the landmark
 
-Field Badgers in the strawberry fields are the starter hunt. Timber Wolves patrol the wildlife path. The Den Mother guards the wolf den.
+Five Field Badgers hunt the strawberry fields. Five Timber Wolves patrol the wildlife path and hills. The Den Mother guards the wolf den. A dead enemy returns at its home spawn after its `respawn_time_s`.
 
 The Cliff Stalker is a landmark, not the first quest kill. It patrols from the northeast to the east overlook, pauses to survey the Low Lands, and patrols back. Players can see it and avoid it.
 

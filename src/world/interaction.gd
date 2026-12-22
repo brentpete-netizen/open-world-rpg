@@ -7,7 +7,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func ui_blocks_world() -> bool:
-	for node_name in ["InventoryPanel", "DialoguePanel", "VendorPanel"]:
+	var stats := get_parent().get_node_or_null("PlayerStats")
+	if stats != null and stats.has_method("is_dead") and stats.is_dead():
+		return true
+	for node_name in ["InventoryPanel", "DialoguePanel", "VendorPanel", "PauseMenu"]:
 		var panel := get_parent().get_node_or_null(node_name)
 		if panel != null and panel.has_method("is_open") and panel.is_open():
 			return true

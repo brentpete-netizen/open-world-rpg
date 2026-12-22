@@ -5,6 +5,7 @@ signal inventory_changed
 signal leveled_up
 signal toast(text: String)
 signal died
+signal respawned
 
 const PLAYER_DATA_PATH := "res://data/player.json"
 const ITEMS_PATH := "res://data/items.json"
@@ -28,6 +29,7 @@ var _bag: Dictionary = {}
 var _equipped: Dictionary = {}
 var _base_max_hp := 0.0
 var _dead := false
+var _death_left := 0.0
 
 
 func _ready() -> void:
@@ -54,6 +56,18 @@ func _ready() -> void:
 func remember_spawn(at: Vector3, yaw: float) -> void:
 	spawn_position = at
 	spawn_yaw = yaw
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+func _process(delta: float) -> void:
+	if not _dead:
+		return
+	_death_left = maxf(_death_left - delta, 0.0)
+	if _death_left <= 0.0:
+		_finish_respawn()
 
 
 func item_def(item_id: String) -> Dictionary:
@@ -170,7 +184,7 @@ func take_damage(amount: float) -> void:
 	hp = maxf(hp - amount, 0.0)
 	stats_changed.emit()
 	if hp <= 0.0:
-		_respawn()
+		_begin_death()
 
 
 func use_health_potion() -> bool:
@@ -220,6 +234,44 @@ func interact_range_m() -> float:
 	return float(_player_data.get("interact_range_m", 0))
 
 
+func death_overlay_s() -> float:
+	return float(_player_data.get("death_overlay_s", 0))
+
+
+func export_inventory() -> Dictionary:
+	return _bag.duplicate()
+
+
+func export_equipped() -> Dictionary:
+	return _equipped.duplicate()
+
+
+func apply_save(data: Dictionary) -> void:
+	level = int(data.get("level", level))
+	xp = int(data.get("xp", xp))
+	copper = int(data.get("copper", copper))
+	var start_level := int(_player_data.get("start_level", 1))
+	var gained := maxi(level - start_level, 0)
+	_base_max_hp = float(_player_data.get("start_max_hp", 0)) + float(gained) * float(_player_data.get("level_up_max_hp", 0))
+	bonus_damage = int(_player_data.get("start_bonus_damage", 0)) + gained * int(_player_data.get("level_up_damage", 0))
+	_bag.clear()
+	var inventory: Dictionary = data.get("inventory", {})
+	for item_id in inventory.keys():
+		var count := int(inventory[item_id])
+		if count > 0:
+			_bag[str(item_id)] = count
+	_equipped.clear()
+	var equipped: Dictionary = data.get("equipped_items", {})
+	for slot in equipped.keys():
+		_equipped[str(slot)] = str(equipped[slot])
+	_recalc_max_hp()
+	hp = clampf(float(data.get("hp", max_hp)), 0.0, max_hp)
+	_dead = false
+	_death_left = 0.0
+	stats_changed.emit()
+	inventory_changed.emit()
+
+
 func _try_level_up() -> void:
 	var cap := int(_player_data.get("level_cap", level))
 	while level < cap:
@@ -244,9 +296,19 @@ func _recalc_max_hp() -> void:
 	max_hp = _base_max_hp + float(bonus)
 
 
-func _respawn() -> void:
+func _begin_death() -> void:
 	_dead = true
+	_death_left = death_overlay_s()
 	died.emit()
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy.has_method("drop_aggro"):
+			enemy.drop_aggro()
+	var body := get_parent() as CharacterBody3D
+	if body != null:
+		body.velocity = Vector3.ZERO
+
+
+func _finish_respawn() -> void:
 	var body := get_parent() as Node3D
 	if body != null:
 		body.global_position = spawn_position
@@ -255,6 +317,8 @@ func _respawn() -> void:
 			(body as CharacterBody3D).velocity = Vector3.ZERO
 	hp = max_hp
 	_dead = false
+	_death_left = 0.0
+	respawned.emit()
 	stats_changed.emit()
 
 

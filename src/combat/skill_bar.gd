@@ -105,19 +105,23 @@ func _process(delta: float) -> void:
 			_repose_tick -= delta
 			if _repose_tick <= 0.0:
 				_repose_tick = float(_repose["tick_interval_s"])
-				var stats := _stats()
-				if stats != null:
-					stats.heal(float(_repose["heal_per_tick"]))
+				var repose_stats := _stats()
+				if repose_stats != null:
+					repose_stats.heal(float(_repose["heal_per_tick"]))
 				_detail.text = "%s restores %s HP." % [_repose["name"], _repose["heal_per_tick"]]
 		if _repose_left <= 0.0:
 			_repose = {}
-	if _auto_attack_on:
+	var stats := _stats()
+	if _auto_attack_on and (stats == null or not stats.has_method("is_dead") or not stats.is_dead()):
 		_try_auto_attack()
 	if changed:
 		_refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var stats := _stats()
+	if stats != null and stats.has_method("is_dead") and stats.is_dead():
+		return
 	for i in _skills.size():
 		var action := "skill_%d" % int(_skills[i]["slot"])
 		if event.is_action_pressed(action):

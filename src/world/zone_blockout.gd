@@ -1,6 +1,7 @@
 extends Node3D
 
 const EnemyScript := preload("res://src/combat/enemy.gd")
+const SpawnerScript := preload("res://src/combat/enemy_spawner.gd")
 const ShadeScript := preload("res://src/world/shade_zone.gd")
 
 @export var zone_path: String = ""
@@ -44,8 +45,17 @@ func _place_player(data: Dictionary) -> void:
 	if spawn.has("yaw_deg"):
 		yaw = deg_to_rad(float(spawn["yaw_deg"]))
 		player.rotation.y = yaw
-	if player.has_method("remember_spawn"):
-		player.remember_spawn(player.global_position, yaw)
+	var respawn_at: Vector3 = player.global_position
+	var respawn_yaw := yaw
+	if data.has("respawn"):
+		var respawn: Dictionary = data["respawn"]
+		respawn_at = _vec(respawn["position"])
+		if respawn.has("yaw_deg"):
+			respawn_yaw = deg_to_rad(float(respawn["yaw_deg"]))
+	if player.has_method("remember_respawn"):
+		player.remember_respawn(respawn_at, respawn_yaw)
+	elif player.has_method("remember_spawn"):
+		player.remember_spawn(respawn_at, respawn_yaw)
 
 
 func _add_volume(entry: Dictionary) -> void:
@@ -201,26 +211,11 @@ func _spawn_enemies(spawns: Array) -> void:
 		if not rows.has(enemy_id):
 			push_error("Missing enemy row %s" % enemy_id)
 			continue
-		var enemy := CharacterBody3D.new()
-		enemy.set_script(EnemyScript)
-		enemy.configure(rows[enemy_id], combat, entry)
-		enemy.position = _vec(entry["position"])
-		var mesh := CapsuleMesh.new()
-		mesh.radius = 0.4
-		mesh.height = 1.6
-		var mesh_node := MeshInstance3D.new()
-		mesh_node.mesh = mesh
-		mesh_node.position = Vector3(0.0, 0.9, 0.0)
-		mesh_node.material_override = _material(_enemy_color(enemy_id))
-		enemy.add_child(mesh_node)
-		var shape_node := CollisionShape3D.new()
-		var shape := CapsuleShape3D.new()
-		shape.radius = 0.4
-		shape.height = 1.6
-		shape_node.shape = shape
-		shape_node.position = mesh_node.position
-		enemy.add_child(shape_node)
-		add_child(enemy)
+		var spawner := Node3D.new()
+		spawner.set_script(SpawnerScript)
+		spawner.position = _vec(entry["position"])
+		add_child(spawner)
+		spawner.setup(rows[enemy_id], combat, entry, _enemy_color(enemy_id))
 
 
 func _enemy_color(enemy_id: String) -> String:

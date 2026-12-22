@@ -6,6 +6,7 @@ var _toast_label: Label
 var _toast_left := 0.0
 var _level_label: Label
 var _level_left := 0.0
+var _death_label: Label
 
 
 func _ready() -> void:
@@ -18,6 +19,8 @@ func _ready() -> void:
 		stats.inventory_changed.connect(_refresh)
 		stats.leveled_up.connect(_on_level_up)
 		stats.toast.connect(_on_toast)
+		stats.died.connect(_on_died)
+		stats.respawned.connect(_on_respawned)
 	if quests != null:
 		quests.quests_changed.connect(_refresh)
 	_refresh()
@@ -82,6 +85,20 @@ func _build() -> void:
 	_level_label.add_theme_color_override("font_shadow_color", Color.BLACK)
 	add_child(_level_label)
 
+	_death_label = Label.new()
+	_death_label.set_anchors_preset(Control.PRESET_CENTER)
+	_death_label.offset_left = -220
+	_death_label.offset_top = -30
+	_death_label.offset_right = 220
+	_death_label.offset_bottom = 30
+	_death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_death_label.text = "You have fallen..."
+	_death_label.visible = false
+	_death_label.add_theme_font_size_override("font_size", 28)
+	_death_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.85))
+	_death_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	add_child(_death_label)
+
 
 func _refresh() -> void:
 	var stats := _stats()
@@ -109,6 +126,15 @@ func _on_level_up() -> void:
 	_level_label.visible = true
 	if stats != null:
 		_level_left = stats.level_up_notice_s()
+	_refresh()
+
+
+func _on_died() -> void:
+	_death_label.visible = true
+
+
+func _on_respawned() -> void:
+	_death_label.visible = false
 	_refresh()
 
 

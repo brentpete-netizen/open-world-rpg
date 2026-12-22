@@ -27,7 +27,7 @@
     "title": "The Den in the Hills",
     "giver_npc": "first_quest_npc",
     "location": "safe_haven_camp",
-    "min_level": 3,
+    "min_level": 2,
     "prerequisite_quest_id": "q_strawberry_badgers",
     "objective": {
       "type": "kill",

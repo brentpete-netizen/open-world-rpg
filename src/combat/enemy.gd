@@ -11,6 +11,7 @@ var max_hp := 0.0
 var hp := 0.0
 var damage_amount := 0.0
 var xp_reward := 0
+var respawn_time_s := 0.0
 var attack_speed := 1.0
 var aggro_radius := 0.0
 var leash_radius := 0.0
@@ -40,6 +41,7 @@ func configure(row: Dictionary, combat: Dictionary, spawn: Dictionary) -> void:
 	hp = max_hp
 	damage_amount = float(row["damage"])
 	xp_reward = int(row["xp_reward"])
+	respawn_time_s = float(row["respawn_time_s"])
 	attack_speed = float(row["attack_speed"])
 	aggro_radius = float(row["aggro_radius"])
 	leash_radius = float(row["leash_radius"])
@@ -193,6 +195,11 @@ func _tick_attack(delta: float, player: Node3D) -> void:
 		_hit_player(player)
 
 
+func drop_aggro() -> void:
+	if _state == State.CHASE or _state == State.ATTACK:
+		_begin_leash()
+
+
 func take_damage(amount: float) -> void:
 	if hp <= 0.0 or amount <= 0.0:
 		return
@@ -221,7 +228,10 @@ func _die() -> void:
 			quests.note_kill(enemy_id)
 		if player.get("current_target") == self:
 			player.current_target = null
+	var spawner := get_parent()
 	queue_free()
+	if spawner != null and spawner.has_method("on_enemy_died"):
+		spawner.on_enemy_died()
 
 
 func _tick_leash() -> void:

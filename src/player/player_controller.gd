@@ -44,7 +44,7 @@ func _ready() -> void:
 	add_to_group("player")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var stats := get_node_or_null("PlayerStats")
-	if stats != null and stats.has_method("remember_spawn"):
+	if stats != null and stats.has_method("remember_spawn") and stats.spawn_position == Vector3.ZERO:
 		stats.remember_spawn(global_position, rotation.y)
 	if stats != null and stats.has_signal("died"):
 		stats.died.connect(_on_died)
@@ -78,7 +78,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey:
 		var key := event as InputEventKey
 		if key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
-			_cancel_hold()
+			if _hold != Hold.NONE:
+				_cancel_hold()
+				get_viewport().set_input_as_handled()
 
 
 func _on_mouse_button(button: InputEventMouseButton) -> void:
@@ -189,6 +191,12 @@ func _on_died() -> void:
 	current_target = null
 
 
+func remember_respawn(at: Vector3, yaw: float) -> void:
+	var stats := get_node_or_null("PlayerStats")
+	if stats != null and stats.has_method("remember_spawn"):
+		stats.remember_spawn(at, yaw)
+
+
 func remember_spawn(at: Vector3, yaw: float) -> void:
 	var stats := get_node_or_null("PlayerStats")
 	if stats != null and stats.has_method("remember_spawn"):
@@ -215,6 +223,10 @@ func _select_enemy_under_cursor(mouse_position: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var stats := get_node_or_null("PlayerStats")
+	if stats != null and stats.has_method("is_dead") and stats.is_dead():
+		velocity = Vector3.ZERO
+		return
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := global_transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)
 	velocity.x = direction.x * _move_speed_mps

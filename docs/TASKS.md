@@ -6,7 +6,7 @@ New work uses a branch named `<tag>/<short-name>`. The tag matches the ticket ta
 
 ## Phase 0 — Foundation
 
-Tickets landed by the initial commit are `done`. Enemy rows in `data/enemies.csv` are locked. `attack_speed` is seconds between attacks.
+Tickets landed by the initial commit are `done`. `attack_speed` is seconds between attacks. `respawn_time_s` is how long a dead enemy stays gone.
 
 - **P0-LORE-GDD** — [LORE] Write the game design doc. Status: `done`. Branch: `lore/gdd`.
 - **P0-LORE-ZONES** — [LORE] Write the Zone 1 spec. Status: `done`. Branch: `lore/zone-1-spec`.
@@ -23,11 +23,15 @@ Tickets landed by the initial commit are `done`. Enemy rows in `data/enemies.csv
 - **P1-CODE-SHADE** — [CODE] Tree-shade volumes that set `in_tree_shade` for Nature's Repose. Status: `done`. Branch: `code/zone1-greybox`.
 - **P1-CODE-CAMP** — [CODE] Safe Haven campfire, First Quest NPC, Wagon Vendor, and Guard, including the camp leash reset. Status: `done`. Branch: `code/zone1-greybox`.
 - **P1-CODE-STALKER** — [CODE] Cliff Stalker patrol from the northeast to the overlook, pause to survey the valley, and return. Status: `done`. Branch: `code/zone1-greybox`.
-- **P1-DATA-ENCOUNTERS** — [DATA] Zone 1 encounter counts and placements. Three Field Badgers, three Timber Wolves, one Den Mother, one Cliff Stalker. Status: `done`. Branch: `code/zone1-greybox`.
+- **P1-DATA-ENCOUNTERS** — [DATA] Zone 1 encounter counts and placements. Five Field Badgers, five Timber Wolves, one Den Mother, one Cliff Stalker. Status: `done`. Branch: `code/respawns-and-save`.
 - **P1-LORE-QUEST** — [LORE] Quest lines for Pests in the Berries and The Den in the Hills, in `data/quests.json`. Status: `done`. Branch: `lore/first-quest`.
 - **P1-CODE-PROGRESSION** — [CODE] Player level, XP, copper, max HP, and kill loot. Level 1 max HP is 100. Starting copper is 0. Status: `done`. Branch: `code/zone1-rpg-loop`.
 - **P1-CODE-INVENTORY** — [CODE] Inventory and equipment on I. Start with the wooden spear and 2 Health Potions. Status: `done`. Branch: `code/zone1-rpg-loop`.
 - **P1-CODE-QUESTS** — [CODE] Accept and turn in the Safe Haven quests, with a HUD tracker. Status: `done`. Branch: `code/zone1-rpg-loop`.
+- **P1-DATA-RESPAWN** — [DATA] Enemy `respawn_time_s` values, and `q_wolf_den` opens at level 2. Status: `done`. Branch: `code/respawns-and-save`.
+- **P1-CODE-RESPAWN** — [CODE] Dead enemies return at their home spawn after `respawn_time_s`. Status: `done`. Branch: `code/respawns-and-save`.
+- **P1-CODE-DEATH** — [CODE] At 0 HP, show `You have fallen...`, reset enemy aggro, and respawn at the Safe Haven campfire with full HP. Status: `done`. Branch: `code/respawns-and-save`.
+- **P1-CODE-SAVE** — [CODE] Save and load `user://savegame.json`, auto-save on level-up and quest turn-in, and an Esc pause menu with Save, Load, and Quit. Status: `done`. Branch: `code/respawns-and-save`.
 - **P1-REVIEW-COMBAT** — [REVIEW] Playtest combat and the shade heal. Status: `todo`. Branch: `review/combat-playtest`.
 
 ## Phase 2 — Zone 1 exits

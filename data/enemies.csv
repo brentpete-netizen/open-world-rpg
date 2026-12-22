@@ -1,5 +1,5 @@
-id,name,level,hp,damage,attack_speed,xp_reward,aggro_radius,leash_radius,behavior,zone_area
-badger_01,Field Badger,1,35,5,1.8,25,6.0,20.0,patrol_short,strawberry_fields
-wolf_01,Timber Wolf,2,60,9,1.6,45,10.0,30.0,patrol_pack,wildlife_path
-wolf_alpha,Den Mother,4,140,15,1.5,150,12.0,25.0,guard_den,wolf_den
-big_bad_01,Cliff Stalker,8,450,38,2.2,500,14.0,45.0,patrol_pause_overlook,rocky_cliff_overlook
+id,name,level,hp,damage,attack_speed,xp_reward,aggro_radius,leash_radius,behavior,zone_area,respawn_time_s
+badger_01,Field Badger,1,35,5,1.8,25,6.0,20.0,patrol_short,strawberry_fields,45
+wolf_01,Timber Wolf,2,60,9,1.6,45,10.0,30.0,patrol_pack,wildlife_path,60
+wolf_alpha,Den Mother,4,140,15,1.5,150,12.0,25.0,guard_den,wolf_den,180
+big_bad_01,Cliff Stalker,8,450,38,2.2,500,14.0,45.0,patrol_pause_overlook,rocky_cliff_overlook,240

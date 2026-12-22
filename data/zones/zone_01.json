@@ -4,6 +4,10 @@
     "position": [-75, 1.2, 65],
     "yaw_deg": -45
   },
+  "respawn": {
+    "position": [-70, 1.2, 60],
+    "yaw_deg": -45
+  },
   "safe_zone": {
     "position": [-75, 1, 65],
     "radius": 25
@@ -204,6 +208,16 @@
       "wander_radius": 6
     },
     {
+      "enemy_id": "badger_01",
+      "position": [-28, 1, 96],
+      "wander_radius": 6
+    },
+    {
+      "enemy_id": "badger_01",
+      "position": [-4, 1, 104],
+      "wander_radius": 6
+    },
+    {
       "enemy_id": "wolf_01",
       "position": [-40, 1, -45],
       "patrol": [[-40, 1, -45], [-48, 1, -58], [-32, 1, -52]]
@@ -217,6 +231,16 @@
       "enemy_id": "wolf_01",
       "position": [-28, 1, -36],
       "patrol": [[-28, 1, -36], [-22, 1, -48], [-36, 1, -42]]
+    },
+    {
+      "enemy_id": "wolf_01",
+      "position": [-62, 3, -78],
+      "patrol": [[-62, 3, -78], [-70, 4, -86], [-54, 3, -82]]
+    },
+    {
+      "enemy_id": "wolf_01",
+      "position": [-46, 2, -50],
+      "patrol": [[-46, 2, -50], [-52, 2, -44], [-38, 1, -54]]
     },
     {
       "enemy_id": "wolf_alpha",
