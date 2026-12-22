@@ -1,0 +1,108 @@
+{
+  "scatter_scale_min": 0.85,
+  "scatter_scale_max": 1.15,
+  "player": {
+    "path": "res://src/assets/models/characters/Ranger.glb",
+    "scale": 1.0,
+    "yaw_deg": 180.0,
+    "offset": [0.0, 0.0, 0.0],
+    "animation_libraries": [
+      "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb",
+      "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_MovementBasic.glb"
+    ],
+    "idle": "Idle_A",
+    "walk": "Walking_A",
+    "run": "Running_A",
+    "attack": "",
+    "move_clip": "run"
+  },
+  "spear": {
+    "path": "",
+    "attach_bone": "handslot.r",
+    "length_m": 1.55,
+    "radius_m": 0.03,
+    "color": "#8a6232",
+    "offset": [0.0, 0.0, 0.12],
+    "rotation_deg": [90.0, 0.0, 0.0]
+  },
+  "npcs": {
+    "first_quest_npc": {
+      "path": "res://src/assets/models/characters/Mage.glb",
+      "scale": 1.0,
+      "yaw_deg": 180.0,
+      "offset": [0.0, -1.0, 0.0],
+      "animation_libraries": [
+        "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb"
+      ],
+      "idle": "Idle_A"
+    },
+    "wagon_vendor": {
+      "path": "res://src/assets/models/characters/Barbarian.glb",
+      "scale": 1.0,
+      "yaw_deg": 140.0,
+      "offset": [1.8, -1.0, 0.4],
+      "animation_libraries": [
+        "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb"
+      ],
+      "idle": "Idle_B"
+    },
+    "guard": {
+      "path": "res://src/assets/models/characters/Knight.glb",
+      "scale": 1.0,
+      "yaw_deg": 200.0,
+      "offset": [0.0, -1.0, 0.0],
+      "animation_libraries": [
+        "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb"
+      ],
+      "idle": "Idle_A"
+    }
+  },
+  "enemies": {
+    "badger_01": {
+      "path": "",
+      "scale": 1.0
+    },
+    "wolf_01": {
+      "path": "res://src/assets/models/enemies/Wolf.gltf",
+      "scale": 1.0,
+      "yaw_deg": 180.0,
+      "offset": [0.0, 0.0, 0.0],
+      "idle": "Idle",
+      "walk": "Walk",
+      "run": "Gallop",
+      "attack": "Attack",
+      "move_clip": "walk"
+    },
+    "wolf_alpha": {
+      "path": "res://src/assets/models/enemies/Wolf.gltf",
+      "scale": 1.28,
+      "yaw_deg": 180.0,
+      "offset": [0.0, 0.0, 0.0],
+      "idle": "Idle",
+      "walk": "Walk",
+      "run": "Gallop",
+      "attack": "Attack",
+      "move_clip": "run"
+    },
+    "big_bad_01": {
+      "path": "",
+      "scale": 1.0
+    }
+  },
+  "trees": [
+    "res://src/assets/models/nature/Pine_1.gltf",
+    "res://src/assets/models/nature/Pine_2.gltf",
+    "res://src/assets/models/nature/Pine_3.gltf",
+    "res://src/assets/models/nature/Pine_4.gltf",
+    "res://src/assets/models/nature/Pine_5.gltf"
+  ],
+  "tree_scale": 1.15,
+  "rocks": [
+    "res://src/assets/models/nature/Rock_Medium_1.gltf",
+    "res://src/assets/models/nature/Rock_Medium_2.gltf",
+    "res://src/assets/models/nature/Rock_Medium_3.gltf"
+  ],
+  "rock_scale": 1.0,
+  "boulder_scale": 1.85,
+  "attack_fallback_s": 0.45
+}

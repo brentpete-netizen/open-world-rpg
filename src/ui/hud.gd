@@ -7,6 +7,7 @@ var _toast_left := 0.0
 var _level_label: Label
 var _level_left := 0.0
 var _death_label: Label
+var _time_label: Label
 
 
 func _ready() -> void:
@@ -35,6 +36,7 @@ func _process(delta: float) -> void:
 		_level_left = maxf(_level_left - delta, 0.0)
 		if _level_left <= 0.0:
 			_level_label.visible = false
+	_refresh_time()
 
 
 func _build() -> void:
@@ -99,6 +101,20 @@ func _build() -> void:
 	_death_label.add_theme_color_override("font_shadow_color", Color.BLACK)
 	add_child(_death_label)
 
+	_time_label = Label.new()
+	_time_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_time_label.offset_left = -120
+	_time_label.offset_top = 76
+	_time_label.offset_right = 120
+	_time_label.offset_bottom = 104
+	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_time_label.add_theme_color_override("font_color", Color.WHITE)
+	_time_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	_time_label.add_theme_constant_override("shadow_offset_x", 1)
+	_time_label.add_theme_constant_override("shadow_offset_y", 1)
+	add_child(_time_label)
+	_refresh_time()
+
 
 func _refresh() -> void:
 	var stats := _stats()
@@ -146,6 +162,16 @@ func _on_toast(text: String) -> void:
 	_toast_label.visible = true
 	if stats != null:
 		_toast_left = stats.loot_toast_s()
+
+
+func _refresh_time() -> void:
+	if _time_label == null:
+		return
+	var cycle := get_tree().get_first_node_in_group("day_night_cycle")
+	if cycle == null:
+		_time_label.text = ""
+		return
+	_time_label.text = str(cycle.get("period_label"))
 
 
 func _stats() -> Node:

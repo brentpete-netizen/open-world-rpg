@@ -22,6 +22,7 @@
   "level_up_damage": 2,
   "level_up_notice_s": 2.0,
   "loot_toast_s": 2.5,
+  "anim_move_threshold_mps": 0.15,
   "death_overlay_s": 2.0,
   "start_equipped": {
     "main_hand": "wooden_spear"

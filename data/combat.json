@@ -3,5 +3,6 @@
   "enemy_move_speed_mps": 3.5,
   "enemy_gravity": 9.8,
   "kill_copper_min": 3,
-  "kill_copper_max": 8
+  "kill_copper_max": 8,
+  "anim_move_threshold_mps": 0.15
 }

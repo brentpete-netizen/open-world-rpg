@@ -33,6 +33,8 @@ Tickets landed by the initial commit are `done`. `attack_speed` is seconds betwe
 - **P1-CODE-DEATH** — [CODE] At 0 HP, show `You have fallen...`, reset enemy aggro, and respawn at the Safe Haven campfire with full HP. Status: `done`. Branch: `code/respawns-and-save`.
 - **P1-CODE-SAVE** — [CODE] Save and load `user://savegame.json`, auto-save on level-up and quest turn-in, and an Esc pause menu with Save, Load, and Quit. Status: `done`. Branch: `code/respawns-and-save`.
 - **P1-REVIEW-COMBAT** — [REVIEW] Playtest combat and the shade heal. Status: `todo`. Branch: `review/combat-playtest`.
+- **P1-CODE-ATMOSPHERE** — [CODE] Zone 1 day/night cycle, horizon fog, campfire night glow, and a HUD time-of-day label. Tunables live in `data/atmosphere.json`. Status: `done`. Branch: `code/zone1-atmosphere-and-models`.
+- **P1-CODE-MODELS** — [CODE] Swap Zone 1 greybox visuals for mapped `.glb`/`.gltf` models while keeping colliders, Area3D, SafeZone, and ShadeZone triggers. Missing slots stay greybox. Status: `done`. Branch: `code/zone1-atmosphere-and-models`.
 
 ## Phase 2 — Zone 1 exits
 

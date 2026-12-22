@@ -1,0 +1,86 @@
+{
+  "day_length_real_minutes": 12,
+  "start_time_hours": 9.0,
+  "sun_yaw_deg": -35.0,
+  "shadow_enabled": true,
+  "shadow_blur": 1.6,
+  "fog_enabled": true,
+  "fog_density": 0.0038,
+  "fog_aerial_perspective": 0.42,
+  "fog_sky_affect": 0.55,
+  "tonemap_exposure": 1.05,
+  "periods": [
+    { "id": "morning", "label": "Morning", "start_hours": 5.0, "end_hours": 11.0 },
+    { "id": "midday", "label": "Midday", "start_hours": 11.0, "end_hours": 16.5 },
+    { "id": "dusk", "label": "Dusk", "start_hours": 16.5, "end_hours": 20.0 },
+    { "id": "night", "label": "Night", "start_hours": 20.0, "end_hours": 5.0 }
+  ],
+  "keyframes": [
+    {
+      "time_hours": 5.0,
+      "sun_pitch_deg": -8.0,
+      "light_color": [1.0, 0.7, 0.42],
+      "light_energy": 0.55,
+      "ambient_energy": 0.42,
+      "sky_top": [0.38, 0.48, 0.72],
+      "sky_horizon": [0.95, 0.7, 0.46],
+      "ground_bottom": [0.22, 0.24, 0.2],
+      "ground_horizon": [0.72, 0.58, 0.42]
+    },
+    {
+      "time_hours": 9.0,
+      "sun_pitch_deg": -38.0,
+      "light_color": [1.0, 0.84, 0.58],
+      "light_energy": 1.05,
+      "ambient_energy": 0.7,
+      "sky_top": [0.42, 0.62, 0.84],
+      "sky_horizon": [0.9, 0.8, 0.62],
+      "ground_bottom": [0.27, 0.32, 0.25],
+      "ground_horizon": [0.7, 0.68, 0.52]
+    },
+    {
+      "time_hours": 13.0,
+      "sun_pitch_deg": -72.0,
+      "light_color": [1.0, 0.98, 0.94],
+      "light_energy": 1.2,
+      "ambient_energy": 0.82,
+      "sky_top": [0.35, 0.58, 0.88],
+      "sky_horizon": [0.76, 0.84, 0.9],
+      "ground_bottom": [0.27, 0.32, 0.25],
+      "ground_horizon": [0.62, 0.68, 0.58]
+    },
+    {
+      "time_hours": 18.0,
+      "sun_pitch_deg": -12.0,
+      "light_color": [1.0, 0.62, 0.32],
+      "light_energy": 0.7,
+      "ambient_energy": 0.48,
+      "sky_top": [0.28, 0.32, 0.52],
+      "sky_horizon": [0.92, 0.52, 0.28],
+      "ground_bottom": [0.2, 0.18, 0.16],
+      "ground_horizon": [0.62, 0.4, 0.26]
+    },
+    {
+      "time_hours": 22.0,
+      "sun_pitch_deg": -48.0,
+      "light_color": [0.62, 0.72, 0.95],
+      "light_energy": 0.28,
+      "ambient_energy": 0.22,
+      "sky_top": [0.05, 0.07, 0.16],
+      "sky_horizon": [0.12, 0.16, 0.28],
+      "ground_bottom": [0.06, 0.07, 0.1],
+      "ground_horizon": [0.1, 0.12, 0.18]
+    }
+  ],
+  "campfire": {
+    "day_energy": 1.15,
+    "night_energy": 3.6,
+    "boost_start_hours": 16.5,
+    "boost_end_hours": 5.5,
+    "range_m": 14.0,
+    "height_m": 1.35,
+    "color": [1.0, 0.55, 0.22],
+    "flicker_amount": 0.16,
+    "flicker_speed": 8.0
+  }
+}

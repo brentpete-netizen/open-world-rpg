@@ -19,6 +19,7 @@ var behavior := ""
 var attack_range := 0.0
 var move_speed := 0.0
 var gravity_accel := 0.0
+var anim_move_threshold_mps := 0.0
 var home := Vector3.ZERO
 var patrol_points: Array[Vector3] = []
 var wander_radius := 0.0
@@ -49,6 +50,7 @@ func configure(row: Dictionary, combat: Dictionary, spawn: Dictionary) -> void:
 	attack_range = float(combat["enemy_attack_range_m"])
 	move_speed = float(combat["enemy_move_speed_mps"])
 	gravity_accel = float(combat["enemy_gravity"])
+	anim_move_threshold_mps = float(combat["anim_move_threshold_mps"])
 	wander_radius = float(spawn.get("wander_radius", 0.0))
 	pause_s = float(spawn.get("pause_s", 0.0))
 	pause_index = int(spawn.get("pause_index", -1))
@@ -114,6 +116,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	move_and_slide()
 	_refresh_label()
+	_refresh_visual()
 
 
 func _should_leash() -> bool:
@@ -193,6 +196,7 @@ func _tick_attack(delta: float, player: Node3D) -> void:
 		_attack_timer = attack_speed
 		_flash = "%s" % damage_amount
 		_hit_player(player)
+		_play_attack_visual()
 
 
 func drop_aggro() -> void:
@@ -308,6 +312,21 @@ func _refresh_label() -> void:
 	if not _flash.is_empty() and _state == State.ATTACK:
 		line += "\n%s" % _flash
 	_label.text = line
+
+
+func _refresh_visual() -> void:
+	var visual := get_node_or_null("ActorVisual")
+	if visual == null or not visual.has_method("set_moving"):
+		return
+	var moving := Vector2(velocity.x, velocity.z).length() > anim_move_threshold_mps
+	var running := _state == State.CHASE or _state == State.LEASH
+	visual.set_moving(moving, running)
+
+
+func _play_attack_visual() -> void:
+	var visual := get_node_or_null("ActorVisual")
+	if visual != null and visual.has_method("play_attack"):
+		visual.play_attack()
 
 
 func _vector3(values: Array) -> Vector3:

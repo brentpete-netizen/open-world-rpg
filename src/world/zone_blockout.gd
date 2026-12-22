@@ -3,8 +3,14 @@ extends Node3D
 const EnemyScript := preload("res://src/combat/enemy.gd")
 const SpawnerScript := preload("res://src/combat/enemy_spawner.gd")
 const ShadeScript := preload("res://src/world/shade_zone.gd")
+const VisualModels := preload("res://src/world/visual_models.gd")
+const ActorVisual := preload("res://src/world/actor_visual.gd")
+const ATMOSPHERE_PATH := "res://data/atmosphere.json"
 
 @export var zone_path: String = ""
+
+var _models: Dictionary = {}
+var _atmosphere: Dictionary = {}
 
 
 func _ready() -> void:
@@ -19,17 +25,31 @@ func _ready() -> void:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		push_error("Zone root must be an object")
 		return
+	_models = VisualModels.load_models()
+	_atmosphere = _load_atmosphere()
 	var data: Dictionary = parsed
 	_place_player(data)
 	for entry in data.get("volumes", []):
 		if typeof(entry) == TYPE_DICTIONARY:
 			_add_volume(entry)
 	_add_trees(data)
+	_add_rocks(data.get("rocks", []), float(_models.get("rock_scale", 1.0)))
+	_add_rocks(data.get("boulders", []), float(_models.get("boulder_scale", 1.0)))
 	_add_safe_zone(data.get("safe_zone", {}))
 	for entry in data.get("portals", []):
 		if typeof(entry) == TYPE_DICTIONARY:
 			_add_portal(entry)
 	_spawn_enemies(data.get("spawns", []))
+
+
+func _load_atmosphere() -> Dictionary:
+	var file := FileAccess.open(ATMOSPHERE_PATH, FileAccess.READ)
+	if file == null:
+		return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return parsed
 
 
 func _place_player(data: Dictionary) -> void:
@@ -86,7 +106,43 @@ func _add_volume(entry: Dictionary) -> void:
 	if entry.has("interact"):
 		root.add_to_group("interactable")
 		root.set_meta("interact_id", str(entry["interact"]))
+	if str(entry.get("id", "")) == "campfire":
+		_add_campfire_light(root)
 	add_child(root)
+	_try_npc_visual(root, str(entry.get("id", "")))
+
+
+func _try_npc_visual(root: Node3D, volume_id: String) -> void:
+	var npcs: Dictionary = _models.get("npcs", {})
+	if not npcs.has(volume_id):
+		return
+	var entry: Dictionary = npcs[volume_id]
+	if str(entry.get("path", "")).is_empty():
+		return
+	if volume_id != "wagon_vendor":
+		_hide_mesh_children(root)
+	var visual := Node3D.new()
+	visual.set_script(ActorVisual)
+	visual.name = "ActorVisual"
+	root.add_child(visual)
+	visual.setup(entry)
+
+
+func _add_campfire_light(root: Node3D) -> void:
+	var camp: Dictionary = _atmosphere.get("campfire", {})
+	if camp.is_empty():
+		return
+	var light := OmniLight3D.new()
+	light.name = "CampfireLight"
+	light.position = Vector3(0.0, float(camp["height_m"]), 0.0)
+	light.light_color = Color(
+		float(camp["color"][0]), float(camp["color"][1]), float(camp["color"][2])
+	)
+	light.light_energy = float(camp["day_energy"])
+	light.omni_range = float(camp["range_m"])
+	light.shadow_enabled = true
+	light.add_to_group("campfire_light")
+	root.add_child(light)
 
 
 func _add_ramp(entry: Dictionary) -> void:
@@ -118,6 +174,9 @@ func _add_trees(data: Dictionary) -> void:
 	var height := float(data.get("tree_height", 8.0))
 	var radius := float(data.get("tree_radius", 0.7))
 	var shade_radius := float(data.get("shade_radius", 4.0))
+	var tree_paths: Array = _models.get("trees", [])
+	var tree_scale := float(_models.get("tree_scale", 1.0))
+	var tree_index := 0
 	for entry in data.get("trees", []):
 		if typeof(entry) != TYPE_DICTIONARY:
 			continue
@@ -147,12 +206,55 @@ func _add_trees(data: Dictionary) -> void:
 		area_shape_node.shape = area_shape
 		area.add_child(area_shape_node)
 		body.add_child(area)
+		if not tree_paths.is_empty():
+			var path := str(tree_paths[tree_index % tree_paths.size()])
+			var pine := VisualModels.instantiate_path(path)
+			if pine != null:
+				mesh_node.visible = false
+				pine.position = Vector3(0.0, -height * 0.5, 0.0)
+				_scatter_visual(pine, tree_scale)
+				body.add_child(pine)
 		add_child(body)
+		tree_index += 1
 	if not data.get("trees", []).is_empty():
 		var marker := Node3D.new()
 		marker.position = Vector3(0.0, height + 1.5, 0.0)
 		_add_label(marker, "Pine Forest", 0.0)
 		add_child(marker)
+
+
+func _add_rocks(entries: Array, base_scale: float) -> void:
+	var rock_paths: Array = _models.get("rocks", [])
+	if rock_paths.is_empty():
+		return
+	var rock_index := 0
+	for entry in entries:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var path := str(rock_paths[rock_index % rock_paths.size()])
+		var rock := VisualModels.instantiate_path(path)
+		if rock == null:
+			continue
+		var root := Node3D.new()
+		root.position = _vec(entry["position"])
+		_scatter_visual(rock, base_scale)
+		root.add_child(rock)
+		add_child(root)
+		rock_index += 1
+
+
+func _scatter_visual(node: Node3D, base_scale: float) -> void:
+	var scale_min := float(_models.get("scatter_scale_min", 0.85))
+	var scale_max := float(_models.get("scatter_scale_max", 1.15))
+	var varied := base_scale * randf_range(scale_min, scale_max)
+	node.scale = Vector3.ONE * varied
+	node.rotation_degrees.y = randf() * 360.0
+
+
+func _hide_mesh_children(root: Node) -> void:
+	for child in root.get_children():
+		if child is MeshInstance3D:
+			(child as MeshInstance3D).visible = false
 
 
 func _add_safe_zone(entry: Dictionary) -> void:

@@ -1,7 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/world/zone_blockout.gd" id="1_zone"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://src/world/day_night_cycle.gd" id="3_cycle"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
 sky_top_color = Color(0.42, 0.62, 0.84, 1)
@@ -19,6 +20,7 @@ ambient_light_source = 3
 ambient_light_energy = 0.75
 tonemap_mode = 2
 tonemap_exposure = 1.05
+fog_enabled = true
 
 [node name="Zone01" type="Node3D"]
 
@@ -29,10 +31,14 @@ environment = SubResource("Environment_day")
 rotation_degrees = Vector3(-42, -30, 0)
 light_energy = 1.15
 shadow_enabled = true
+shadow_blur = 1.6
 
 [node name="ZoneBlockout" type="Node3D" parent="."]
 script = ExtResource("1_zone")
 zone_path = "res://data/zones/zone_01.json"
+
+[node name="DayNightCycle" type="Node" parent="."]
+script = ExtResource("3_cycle")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 

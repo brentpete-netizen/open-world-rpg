@@ -1,6 +1,8 @@
 extends Node3D
 
 const EnemyScript := preload("res://src/combat/enemy.gd")
+const VisualModels := preload("res://src/world/visual_models.gd")
+const ActorVisual := preload("res://src/world/actor_visual.gd")
 
 var _row: Dictionary = {}
 var _combat: Dictionary = {}
@@ -68,4 +70,16 @@ func _spawn_enemy() -> void:
 	shape_node.position = mesh_node.position
 	enemy.add_child(shape_node)
 	add_child(enemy)
+	var models := VisualModels.load_models()
+	var enemies: Dictionary = models.get("enemies", {})
+	var enemy_id := str(_row.get("id", ""))
+	if enemies.has(enemy_id):
+		var visual_entry: Dictionary = enemies[enemy_id]
+		if not str(visual_entry.get("path", "")).is_empty():
+			mesh_node.visible = false
+			var visual := Node3D.new()
+			visual.set_script(ActorVisual)
+			visual.name = "ActorVisual"
+			enemy.add_child(visual)
+			visual.setup(visual_entry)
 	_enemy = enemy

@@ -1,6 +1,8 @@
 extends CharacterBody3D
 
 const PLAYER_DATA_PATH := "res://data/player.json"
+const VisualModels := preload("res://src/world/visual_models.gd")
+const ActorVisual := preload("res://src/world/actor_visual.gd")
 
 enum Hold { NONE, LEFT_PENDING, STEER, LOOK }
 
@@ -22,6 +24,7 @@ var _press_seconds := 0.0
 var _saved_mouse_position := Vector2.ZERO
 var _return_tween: Tween
 var current_target: Node3D = null
+var _anim_move_threshold_mps := 0.0
 
 
 func _ready() -> void:
@@ -36,18 +39,23 @@ func _ready() -> void:
 	_steer_hold_s = float(data["steer_hold_s"])
 	_steer_drag_px = float(data["steer_drag_px"])
 	_camera_return_s = float(data["camera_return_s"])
+	_anim_move_threshold_mps = float(data["anim_move_threshold_mps"])
 	_spring_arm.spring_length = float(data["camera_distance_m"])
 	_spring_arm.position.y = float(data["camera_height_m"])
 	_spring_arm.rotation.x = _rest_pitch
 	_spring_arm.rotation.y = 0.0
 	_yaw = rotation.y
 	add_to_group("player")
+	_attach_visual()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var stats := get_node_or_null("PlayerStats")
 	if stats != null and stats.has_method("remember_spawn") and stats.spawn_position == Vector3.ZERO:
 		stats.remember_spawn(global_position, rotation.y)
 	if stats != null and stats.has_signal("died"):
 		stats.died.connect(_on_died)
+	var skill_bar := get_node_or_null("SkillBar")
+	if skill_bar != null and skill_bar.has_signal("attacked"):
+		skill_bar.attacked.connect(_on_attacked)
 
 
 func _load_player_data() -> Dictionary:
@@ -239,3 +247,33 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= _gravity * delta
 	move_and_slide()
+	_refresh_visual()
+
+
+func _attach_visual() -> void:
+	var models := VisualModels.load_models()
+	var player_entry: Dictionary = models.get("player", {})
+	if str(player_entry.get("path", "")).is_empty():
+		return
+	var mesh := get_node_or_null("MeshInstance3D") as MeshInstance3D
+	var visual := Node3D.new()
+	visual.set_script(ActorVisual)
+	visual.name = "ActorVisual"
+	add_child(visual)
+	visual.setup(player_entry, models.get("spear", {}))
+	if visual.get_child_count() > 0 and mesh != null:
+		mesh.visible = false
+
+
+func _refresh_visual() -> void:
+	var visual := get_node_or_null("ActorVisual")
+	if visual == null or not visual.has_method("set_moving"):
+		return
+	var moving := Vector2(velocity.x, velocity.z).length() > _anim_move_threshold_mps
+	visual.set_moving(moving, moving)
+
+
+func _on_attacked() -> void:
+	var visual := get_node_or_null("ActorVisual")
+	if visual != null and visual.has_method("play_attack"):
+		visual.play_attack()

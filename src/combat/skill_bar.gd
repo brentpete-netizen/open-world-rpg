@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+signal attacked
+
 const SKILLS_PATH := "res://data/skills.json"
 const EXPECTED_IDS: Array[String] = [
 	"spear_jab",
@@ -147,6 +149,7 @@ func _activate(index: int) -> void:
 			if not _hit_target(skill):
 				_detail.text = "%s needs a target in range." % skill["name"]
 			else:
+				attacked.emit()
 				_cooldown_left[index] = float(skill["cooldown_s"])
 				_detail.text = "%s hits for %s. Stamina is still unset, so nothing is spent." % [
 					skill["name"], _attack_damage(skill)
@@ -210,6 +213,7 @@ func _try_auto_attack() -> void:
 		return
 	var skill := _skills[index]
 	if _hit_target(skill):
+		attacked.emit()
 		_cooldown_left[index] = float(skill["cooldown_s"])
 		_detail.text = "%s hits for %s." % [skill["name"], _attack_damage(skill)]
 		_refresh()
