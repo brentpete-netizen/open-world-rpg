@@ -82,6 +82,17 @@ func _spawn_enemy() -> void:
 			visual.name = "ActorVisual"
 			enemy.add_child(visual)
 			visual.setup(visual_entry)
-			if visual_entry.has("nameplate_y_m") and enemy.has_method("set_nameplate_y"):
-				enemy.set_nameplate_y(float(visual_entry["nameplate_y_m"]))
+			if visual_entry.has("move_speed_mps"):
+				enemy.move_speed = float(visual_entry["move_speed_mps"])
+			_place_nameplate(enemy, visual)
 	_enemy = enemy
+
+
+func _place_nameplate(enemy: CharacterBody3D, visual: Node3D) -> void:
+	if not enemy.has_method("set_nameplate_y"):
+		return
+	var box := VisualModels.model_bounds(visual)
+	if box.size == Vector3.ZERO:
+		return
+	var clearance := float(_combat.get("nameplate_clearance_m", 0.45))
+	enemy.set_nameplate_y(box.position.y + box.size.y + clearance)

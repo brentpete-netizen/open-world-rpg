@@ -18,7 +18,7 @@ var xp := 0
 var copper := 0
 var max_hp := 0.0
 var hp := 0.0
-var bonus_damage := 0
+var bonus_damage := 0.0
 var spawn_position := Vector3.ZERO
 var spawn_yaw := 0.0
 
@@ -41,7 +41,7 @@ func _ready() -> void:
 	level = int(_player_data.get("start_level", 1))
 	xp = 0
 	copper = int(_player_data.get("start_copper", 0))
-	bonus_damage = int(_player_data.get("start_bonus_damage", 0))
+	bonus_damage = float(_player_data.get("start_bonus_damage", 0))
 	_base_max_hp = float(_player_data.get("start_max_hp", 0))
 	var start_equipped: Dictionary = _player_data.get("start_equipped", {})
 	for slot in start_equipped.keys():
@@ -273,10 +273,7 @@ func apply_save(data: Dictionary) -> void:
 	level = int(data.get("level", level))
 	xp = int(data.get("xp", xp))
 	copper = int(data.get("copper", copper))
-	var start_level := int(_player_data.get("start_level", 1))
-	var gained := maxi(level - start_level, 0)
-	_base_max_hp = float(_player_data.get("start_max_hp", 0)) + float(gained) * float(_player_data.get("level_up_max_hp", 0))
-	bonus_damage = int(_player_data.get("start_bonus_damage", 0)) + gained * int(_player_data.get("level_up_damage", 0))
+	_apply_level_stats()
 	_bag.clear()
 	var inventory: Dictionary = data.get("inventory", {})
 	for item_id in inventory.keys():
@@ -303,13 +300,34 @@ func _try_level_up() -> void:
 			break
 		xp -= need
 		level += 1
-		_base_max_hp += float(_player_data.get("level_up_max_hp", 0))
-		bonus_damage += int(_player_data.get("level_up_damage", 0))
+		var gain := _level_gain(level)
+		_base_max_hp += float(gain.get("max_hp", 0))
+		bonus_damage += float(gain.get("damage", 0))
 		_recalc_max_hp()
 		hp = max_hp
 		leveled_up.emit()
 		Audio.play_sfx("level_up")
 		toast.emit("LEVEL UP!")
+
+
+func _apply_level_stats() -> void:
+	_base_max_hp = float(_player_data.get("start_max_hp", 0))
+	bonus_damage = float(_player_data.get("start_bonus_damage", 0))
+	var start_level := int(_player_data.get("start_level", 1))
+	for reached in range(start_level + 1, level + 1):
+		var gain := _level_gain(reached)
+		_base_max_hp += float(gain.get("max_hp", 0))
+		bonus_damage += float(gain.get("damage", 0))
+
+
+func _level_gain(reached_level: int) -> Dictionary:
+	for band in _player_data.get("level_up_bands", []):
+		if typeof(band) != TYPE_DICTIONARY:
+			continue
+		var entry: Dictionary = band
+		if reached_level >= int(entry.get("min_level", 0)) and reached_level <= int(entry.get("max_level", 0)):
+			return entry
+	return {}
 
 
 func _recalc_max_hp() -> void:

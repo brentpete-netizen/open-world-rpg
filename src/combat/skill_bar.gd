@@ -9,6 +9,7 @@ const EXPECTED_IDS: Array[String] = [
 	"thrown_spear",
 	"natures_repose",
 	"health_potion",
+	"natures_strike",
 ]
 
 var _skills: Array[Dictionary] = []
@@ -79,7 +80,7 @@ func _build_bar() -> void:
 	column.add_child(row)
 	for _skill in _skills:
 		var panel := PanelContainer.new()
-		panel.custom_minimum_size = Vector2(168, 72)
+		panel.custom_minimum_size = Vector2(148, 72)
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var label := Label.new()
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -140,6 +141,12 @@ func _activate(index: int) -> void:
 	if _cooldown_left[index] > 0.0:
 		return
 	var skill := _skills[index]
+	var stats := _stats()
+	var min_level := int(skill.get("min_level", 1))
+	if stats != null and int(stats.level) < min_level:
+		_detail.text = "%s unlocks at level %s." % [skill["name"], min_level]
+		_refresh()
+		return
 	var skill_type := str(skill.get("type", ""))
 	match skill_type:
 		"melee_auto_attack":
@@ -172,8 +179,18 @@ func _activate(index: int) -> void:
 				_detail.text = "%s needs tree shade, so the heal does not tick." % skill["name"]
 			else:
 				_detail.text = "%s is active." % skill["name"]
+		"strike_heal":
+			if not _hit_target(skill):
+				_detail.text = "%s needs a target in range." % skill["name"]
+			else:
+				var healed := _attack_damage(skill)
+				if stats != null and stats.has_method("heal"):
+					stats.heal(healed)
+				attacked.emit()
+				Audio.play_sfx("natures_strike")
+				_cooldown_left[index] = float(skill["cooldown_s"])
+				_detail.text = "%s hits for %s and restores %s HP." % [skill["name"], healed, healed]
 		"consumable_heal":
-			var stats := _stats()
 			if stats == null or stats.item_count("health_potion") <= 0:
 				_detail.text = "No Health Potion left."
 			elif stats.use_health_potion():
@@ -192,10 +209,12 @@ func _refresh() -> void:
 	for i in _skills.size():
 		var skill := _skills[i]
 		var line := "%s  %s" % [skill["slot"], skill["name"]]
-		if str(skill.get("type", "")) == "melee_auto_attack":
+		var stats := _stats()
+		if stats != null and int(stats.level) < int(skill.get("min_level", 1)):
+			line += "\nLocked"
+		elif str(skill.get("type", "")) == "melee_auto_attack":
 			line += "\n" + ("ON" if _auto_attack_on else "OFF")
 		elif str(skill.get("type", "")) == "consumable_heal":
-			var stats := _stats()
 			var count := 0
 			if stats != null:
 				count = stats.item_count("health_potion")

@@ -80,6 +80,7 @@
     "range_m": 14.0,
     "height_m": 1.35,
     "color": [1.0, 0.55, 0.22],
+    "fire_emission_energy": 2.6,
     "flicker_amount": 0.16,
     "flicker_speed": 8.0
   }

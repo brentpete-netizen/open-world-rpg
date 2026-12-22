@@ -18,6 +18,10 @@
       "res://src/assets/audio/combat/drawKnife2.ogg",
       "res://src/assets/audio/combat/drawKnife3.ogg"
     ],
+    "natures_strike": [
+      "res://src/assets/audio/combat/knifeSlice.ogg",
+      "res://src/assets/audio/ui/cloth1.ogg"
+    ],
     "natures_repose": [
       "res://src/assets/audio/ui/cloth1.ogg",
       "res://src/assets/audio/ui/cloth2.ogg",

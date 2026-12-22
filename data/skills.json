@@ -42,5 +42,17 @@
     "heal_amount": 40,
     "cooldown_s": 15.0,
     "description": "Restores 40 HP immediately."
+  },
+  {
+    "id": "natures_strike",
+    "slot": 5,
+    "name": "Nature's Strike",
+    "type": "strike_heal",
+    "min_level": 5,
+    "range_m": 2.5,
+    "damage": 12,
+    "cooldown_s": 6.0,
+    "resource_cost": 0,
+    "description": "Hits the target for weapon damage and heals the ranger the same amount. Unlocks at level 5."
   }
 ]

@@ -28,6 +28,66 @@
     "description": "Heavy woven wool that keeps out the chill and cushions a stray claw."
   },
   {
+    "id": "moldy_leather_feet",
+    "name": "Moldy Leather Boots",
+    "type": "armor",
+    "slot": "feet",
+    "max_hp_bonus": 15,
+    "value_copper": 30,
+    "vendor_stock": true,
+    "description": "Soft boots with a green cast. They still turn a scrape."
+  },
+  {
+    "id": "moldy_leather_hands",
+    "name": "Moldy Leather Gloves",
+    "type": "armor",
+    "slot": "hands",
+    "max_hp_bonus": 15,
+    "value_copper": 30,
+    "vendor_stock": true,
+    "description": "Stained gloves that pad the grip and the knuckles."
+  },
+  {
+    "id": "moldy_leather_head",
+    "name": "Moldy Leather Cap",
+    "type": "armor",
+    "slot": "head",
+    "max_hp_bonus": 15,
+    "value_copper": 30,
+    "vendor_stock": true,
+    "description": "A close leather cap, spotted but serviceable."
+  },
+  {
+    "id": "moldy_leather_chest",
+    "name": "Moldy Leather Jerkin",
+    "type": "armor",
+    "slot": "chest",
+    "max_hp_bonus": 15,
+    "value_copper": 30,
+    "vendor_stock": true,
+    "description": "A patched jerkin that takes the edge off a claw."
+  },
+  {
+    "id": "moldy_leather_legs",
+    "name": "Moldy Leather Leggings",
+    "type": "armor",
+    "slot": "legs",
+    "max_hp_bonus": 15,
+    "value_copper": 30,
+    "vendor_stock": true,
+    "description": "Worn leggings that still cover a bad scrape."
+  },
+  {
+    "id": "moldy_leather_arms",
+    "name": "Moldy Leather Bracers",
+    "type": "armor",
+    "slot": "arms",
+    "max_hp_bonus": 15,
+    "value_copper": 30,
+    "vendor_stock": true,
+    "description": "Leather wraps for the forearms, damp but sturdy."
+  },
+  {
     "id": "health_potion",
     "name": "Health Potion",
     "type": "consumable",

@@ -29,6 +29,10 @@ static func instantiate_path(path: String) -> Node3D:
 	return wrap
 
 
+static func model_bounds(node: Node) -> AABB:
+	return _merged_bounds(node, Transform3D.IDENTITY, false)
+
+
 static func apply_transform(node: Node3D, entry: Dictionary) -> void:
 	var scale := float(entry.get("scale", 1.0))
 	node.scale = Vector3.ONE * scale
@@ -160,6 +164,29 @@ static func _parent_to_hand(host: Node3D, item: Node3D, spear: Dictionary) -> vo
 		attachment.add_child(item)
 		return
 	host.add_child(item)
+
+
+static func _merged_bounds(node: Node, parent_xform: Transform3D, started: bool) -> AABB:
+	var xform := parent_xform
+	if node is Node3D:
+		xform = parent_xform * (node as Node3D).transform
+	var box := AABB()
+	var has_box := false
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		box = xform * (node as MeshInstance3D).get_aabb()
+		has_box = true
+	for child in node.get_children():
+		var child_box := _merged_bounds(child, xform, false)
+		if child_box.size == Vector3.ZERO:
+			continue
+		if not has_box:
+			box = child_box
+			has_box = true
+		else:
+			box = box.merge(child_box)
+	if not has_box and not started:
+		return AABB()
+	return box
 
 
 static func _vec(values: Array) -> Vector3:

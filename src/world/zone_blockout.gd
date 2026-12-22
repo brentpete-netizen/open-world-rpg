@@ -7,6 +7,7 @@ const VisualModels := preload("res://src/world/visual_models.gd")
 const ActorVisual := preload("res://src/world/actor_visual.gd")
 const Audio := preload("res://src/scripts/core/audio_lookup.gd")
 const ATMOSPHERE_PATH := "res://data/atmosphere.json"
+const COMBAT_PATH := "res://data/combat.json"
 
 @export var zone_path: String = ""
 
@@ -110,12 +111,16 @@ func _add_volume(entry: Dictionary) -> void:
 	if str(entry.get("id", "")) == "campfire":
 		_add_campfire_light(root)
 		_try_campfire_visual(root)
+	if str(entry.get("id", "")).begins_with("berry_row_"):
+		_hide_mesh_children(root)
+		_scatter_berry_plants(root, entry)
 	add_child(root)
 	if str(entry.get("id", "")) == "campfire":
 		_try_positional_loop(root, "campfire")
 	if str(entry.get("id", "")) == "stream":
 		_try_stream_loops(root, entry)
 	_try_npc_visual(root, str(entry.get("id", "")))
+	_raise_npc_label(root)
 
 
 func _try_npc_visual(root: Node3D, volume_id: String) -> void:
@@ -134,6 +139,55 @@ func _try_npc_visual(root: Node3D, volume_id: String) -> void:
 	visual.setup(entry)
 
 
+func _raise_npc_label(root: Node3D) -> void:
+	var visual := root.get_node_or_null("ActorVisual") as Node3D
+	if visual == null:
+		return
+	var label := _label_child(root)
+	if label == null:
+		return
+	var box := VisualModels.model_bounds(visual)
+	if box.size == Vector3.ZERO:
+		return
+	var combat_file := FileAccess.open(COMBAT_PATH, FileAccess.READ)
+	if combat_file == null:
+		return
+	var parsed: Variant = JSON.parse_string(combat_file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var clearance := float((parsed as Dictionary)["nameplate_clearance_m"])
+	label.position.y = visual.position.y + box.position.y + box.size.y + clearance
+	label.no_depth_test = true
+
+
+func _label_child(root: Node) -> Label3D:
+	for child in root.get_children():
+		if child is Label3D:
+			return child as Label3D
+	return null
+
+
+func _scatter_berry_plants(root: Node3D, entry: Dictionary) -> void:
+	var plants: Dictionary = _models.get("berry_plants", {})
+	var paths: Array = plants.get("paths", [])
+	if paths.is_empty():
+		return
+	var count := maxi(int(plants.get("count_per_row", 1)), 1)
+	var scale := float(plants.get("scale", 1.0))
+	var size := _vec(entry.get("size", [1, 1, 1]))
+	for i in count:
+		var path := str(paths[i % paths.size()])
+		var plant := VisualModels.instantiate_path(path)
+		if plant == null:
+			continue
+		var t := 0.5
+		if count > 1:
+			t = float(i) / float(count - 1)
+		plant.position = Vector3((t - 0.5) * size.x * 0.86, -size.y * 0.5, 0.0)
+		_scatter_visual(plant, scale)
+		root.add_child(plant)
+
+
 func _try_campfire_visual(root: Node3D) -> void:
 	var entry: Dictionary = _models.get("campfire", {})
 	if str(entry.get("path", "")).is_empty():
@@ -144,6 +198,7 @@ func _try_campfire_visual(root: Node3D) -> void:
 	_hide_mesh_children(root)
 	VisualModels.apply_transform(model, entry)
 	root.add_child(model)
+	_brighten_fire(model)
 
 
 func _try_positional_loop(root: Node3D, slot: String) -> void:
@@ -420,7 +475,29 @@ func _add_label(parent: Node3D, text: String, height: float) -> void:
 	label.font_size = 64
 	label.pixel_size = 0.012
 	label.outline_size = 10
+	label.no_depth_test = true
 	parent.add_child(label)
+
+
+func _brighten_fire(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh := node as MeshInstance3D
+		if mesh.mesh != null:
+			for i in mesh.mesh.get_surface_count():
+				var material := mesh.get_active_material(i)
+				if material == null or str(material.resource_name) != "Fire":
+					continue
+				var glow := material.duplicate()
+				if glow is StandardMaterial3D:
+					var fire := glow as StandardMaterial3D
+					var camp: Dictionary = _atmosphere.get("campfire", {})
+					var color: Array = camp.get("color", [1.0, 0.55, 0.22])
+					fire.emission_enabled = true
+					fire.emission = Color(float(color[0]), float(color[1]), float(color[2]))
+					fire.emission_energy_multiplier = float(camp.get("fire_emission_energy", 1.0))
+					mesh.set_surface_override_material(i, fire)
+	for child in node.get_children():
+		_brighten_fire(child)
 
 
 func _material(hex_color: String) -> StandardMaterial3D:

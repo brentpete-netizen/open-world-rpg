@@ -50,9 +50,9 @@ func _build() -> void:
 	_root = PanelContainer.new()
 	_root.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	_root.offset_left = 24
-	_root.offset_top = -220
-	_root.offset_right = 340
-	_root.offset_bottom = 220
+	_root.offset_top = -280
+	_root.offset_right = 360
+	_root.offset_bottom = 280
 	add_child(_root)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 12)
@@ -77,6 +77,12 @@ func _refresh() -> void:
 	_body.add_child(_label("Copper: %s" % stats.copper))
 	_body.add_child(_label("Main hand: %s" % _equipped_name(stats, "main_hand")))
 	_body.add_child(_label("Back: %s" % _equipped_name(stats, "back")))
+	_body.add_child(_label("Head: %s" % _equipped_name(stats, "head")))
+	_body.add_child(_label("Chest: %s" % _equipped_name(stats, "chest")))
+	_body.add_child(_label("Arms: %s" % _equipped_name(stats, "arms")))
+	_body.add_child(_label("Hands: %s" % _equipped_name(stats, "hands")))
+	_body.add_child(_label("Legs: %s" % _equipped_name(stats, "legs")))
+	_body.add_child(_label("Feet: %s" % _equipped_name(stats, "feet")))
 	_body.add_child(_label("Bag"))
 	for item_id in stats.bag_ids():
 		var item: Dictionary = stats.item_def(item_id)

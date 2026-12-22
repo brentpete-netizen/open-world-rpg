@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 const PLAYER_DATA_PATH := "res://data/player.json"
+const COMBAT_PATH := "res://data/combat.json"
 const VisualModels := preload("res://src/world/visual_models.gd")
 const ActorVisual := preload("res://src/world/actor_visual.gd")
 
@@ -9,6 +10,7 @@ enum Hold { NONE, LEFT_PENDING, STEER, LOOK }
 @onready var _spring_arm: SpringArm3D = $SpringArm3D
 
 var _move_speed_mps := 0.0
+var _turn_speed_deg_s := 0.0
 var _jump_velocity := 0.0
 var _gravity := 0.0
 var _mouse_sensitivity := 0.0
@@ -26,11 +28,13 @@ var _return_tween: Tween
 var current_target: Node3D = null
 var auto_run_on := false
 var _anim_move_threshold_mps := 0.0
+var _target_sight_height_m := 0.0
 
 
 func _ready() -> void:
 	var data := _load_player_data()
 	_move_speed_mps = float(data["move_speed_mps"])
+	_turn_speed_deg_s = float(data["turn_speed_deg_s"])
 	_jump_velocity = float(data["jump_velocity"])
 	_gravity = float(data["gravity"])
 	_mouse_sensitivity = float(data["mouse_sensitivity"])
@@ -41,6 +45,7 @@ func _ready() -> void:
 	_steer_drag_px = float(data["steer_drag_px"])
 	_camera_return_s = float(data["camera_return_s"])
 	_anim_move_threshold_mps = float(data["anim_move_threshold_mps"])
+	_target_sight_height_m = _load_sight_height()
 	_spring_arm.spring_length = float(data["camera_distance_m"])
 	_spring_arm.position.y = float(data["camera_height_m"])
 	_spring_arm.rotation.x = _rest_pitch
@@ -241,6 +246,78 @@ func _select_enemy_under_cursor(mouse_position: Vector2) -> void:
 	set_current_target(enemy)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("target_cycle"):
+		return
+	var interaction := get_node_or_null("Interaction")
+	if interaction != null and interaction.has_method("ui_blocks_world") and interaction.ui_blocks_world():
+		return
+	_cycle_target()
+	get_viewport().set_input_as_handled()
+
+
+func _load_sight_height() -> float:
+	var file := FileAccess.open(COMBAT_PATH, FileAccess.READ)
+	if file == null:
+		push_error("Missing combat data at %s" % COMBAT_PATH)
+		return 0.0
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Combat data must be a JSON object")
+		return 0.0
+	return float((parsed as Dictionary)["target_sight_height_m"])
+
+
+func _cycle_target() -> void:
+	var enemies := _enemies_in_sight()
+	if enemies.is_empty():
+		return
+	enemies.sort_custom(_nearer_enemy)
+	if current_target == null or not is_instance_valid(current_target) or not enemies.has(current_target):
+		set_current_target(enemies[0])
+		return
+	var index := enemies.find(current_target)
+	set_current_target(enemies[(index + 1) % enemies.size()])
+
+
+func _nearer_enemy(a: Node3D, b: Node3D) -> bool:
+	return global_position.distance_squared_to(a.global_position) < global_position.distance_squared_to(b.global_position)
+
+
+func _enemies_in_sight() -> Array[Node3D]:
+	var seen: Array[Node3D] = []
+	var camera := $SpringArm3D/Camera3D as Camera3D
+	if camera == null:
+		return seen
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as Node3D
+		if enemy == null or not is_instance_valid(enemy):
+			continue
+		if enemy.get("hp") != null and float(enemy.get("hp")) <= 0.0:
+			continue
+		if _enemy_in_sight(camera, enemy):
+			seen.append(enemy)
+	return seen
+
+
+func _enemy_in_sight(camera: Camera3D, enemy: Node3D) -> bool:
+	var aim := enemy.global_position + Vector3(0.0, _target_sight_height_m, 0.0)
+	if camera.is_position_behind(aim):
+		return false
+	if not camera.is_position_in_frustum(aim):
+		return false
+	var origin := camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(origin, aim)
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	query.exclude = [get_rid()]
+	var hit := camera.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return true
+	var collider := hit.collider as Node
+	return _enemy_from(collider) == enemy
+
+
 func set_current_target(enemy: Node3D) -> void:
 	if current_target != null and is_instance_valid(current_target) and current_target.has_method("set_targeted"):
 		current_target.set_targeted(false)
@@ -269,7 +346,14 @@ func _physics_process(delta: float) -> void:
 		return
 	if auto_run_on and Input.is_action_pressed("move_back"):
 		auto_run_on = false
+	var strafe := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var lateral := Input.get_axis("move_left", "move_right")
+	if not strafe and not is_zero_approx(lateral):
+		_yaw -= lateral * deg_to_rad(_turn_speed_deg_s) * delta
+		rotation.y = _yaw
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if not strafe:
+		input_dir.x = 0.0
 	if auto_run_on:
 		input_dir.y = -1.0
 	var direction := global_transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)

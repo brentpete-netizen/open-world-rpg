@@ -5,11 +5,15 @@
   "kill_copper_min": 3,
   "kill_copper_max": 8,
   "anim_move_threshold_mps": 0.15,
-  "target_pick_radius_m": 1.35,
-  "target_pick_height_m": 2.8,
+  "target_pick_radius_m": 2.6,
+  "target_pick_height_m": 5.4,
+  "nameplate_clearance_m": 0.45,
+  "target_sight_height_m": 1.0,
   "target_marker_radius_m": 0.95,
   "target_marker_inner_radius_m": 0.72,
   "target_marker_y_m": 0.06,
   "target_marker_color": "#f0d36a",
-  "nameplate_y_m": 2.2
+  "nameplate_y_m": 2.2,
+  "stuck_time_s": 1.2,
+  "stuck_progress_m": 0.35
 }

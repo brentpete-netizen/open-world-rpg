@@ -49,6 +49,8 @@ Tickets landed by the initial commit are `done`. `attack_speed` is seconds betwe
 - **P1-CODE-ZEELAAH** — [CODE] Rename the Safe Haven quest NPC label to Zeelaah. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
 - **P1-CODE-CAMPFIRE-MODEL** — [CODE] Show a campfire model at Safe Haven. Status: `done`. Branch: `code/playtest-follow-up-fixes`.
 - **P1-CODE-AUDIO** — [CODE] Audio buses, AudioManager autoload, Zone 1 ambience, combat and UI SFX, and pause-menu volume sliders. Status: `done`. Branch: `code/audio-and-sfx`.
+- **P1-CODE-PLAYTEST-CONTROLS** — [CODE] A/D turn, left-mouse strafe, Tab targeting, longer click select, strawberry plants, a readable campfire, a faster Cliff Stalker, and nameplates above models. Status: `done`. Branch: `code/playtest-controls-and-visuals`.
+- **P1-CODE-PROGRESS-SAVES** — [CODE] Wolf and Cliff Stalker pathing, leveling to 50, Nature's Strike, Moldy Leather armor, and named character saves. Status: `done`. Branch: `code/playtest-progress-and-saves`.
 
 ## Phase 2 — Zone 1 exits
 

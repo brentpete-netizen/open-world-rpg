@@ -37,6 +37,14 @@ var _label: Label3D
 var _marker: MeshInstance3D
 var _combat: Dictionary = {}
 var _provoked := false
+var _stay_min := Vector2.ZERO
+var _stay_max := Vector2.ZERO
+var _has_stay := false
+var _stuck_time_s := 0.0
+var _stuck_progress_m := 0.0
+var _stuck_elapsed := 0.0
+var _stuck_origin := Vector3.ZERO
+var _move_goal := Vector3.ZERO
 
 
 func configure(row: Dictionary, combat: Dictionary, spawn: Dictionary) -> void:
@@ -62,6 +70,14 @@ func configure(row: Dictionary, combat: Dictionary, spawn: Dictionary) -> void:
 	face_yaw_deg = float(spawn.get("face_yaw_deg", 0.0))
 	for point in spawn.get("patrol", []):
 		patrol_points.append(_vector3(point))
+	_stuck_time_s = float(combat["stuck_time_s"])
+	_stuck_progress_m = float(combat["stuck_progress_m"])
+	if spawn.has("stay_min") and spawn.has("stay_max"):
+		var stay_min: Array = spawn["stay_min"]
+		var stay_max: Array = spawn["stay_max"]
+		_stay_min = Vector2(float(stay_min[0]), float(stay_min[1]))
+		_stay_max = Vector2(float(stay_max[0]), float(stay_max[1]))
+		_has_stay = true
 
 
 static func load_rows() -> Dictionary:
@@ -96,7 +112,9 @@ func _ready() -> void:
 	_label.font_size = 48
 	_label.pixel_size = 0.01
 	_label.outline_size = 8
+	_label.no_depth_test = true
 	add_child(_label)
+	_stuck_origin = global_position
 	_add_pick_body()
 	_add_marker()
 	_refresh_label()
@@ -122,6 +140,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
+	_recover_if_stuck(delta)
 	_refresh_label()
 	_refresh_visual()
 
@@ -189,7 +208,7 @@ func _tick_chase(player: Node3D) -> void:
 	if distance > aggro_radius and not _provoked:
 		_state = State.PATROL
 		return
-	_move_toward(player.global_position)
+	_move_toward(_stay_point(player.global_position))
 
 
 func _tick_attack(delta: float, player: Node3D) -> void:
@@ -269,7 +288,7 @@ func _die() -> void:
 
 func _tick_leash() -> void:
 	_flash = ""
-	if _move_toward(home):
+	if _move_toward(_stay_point(home)):
 		hp = max_hp
 		_state = State.IDLE
 		_wait = 0.4
@@ -299,18 +318,54 @@ func _pick_wander_target() -> void:
 	_wander_target = home + Vector3(cos(angle) * reach, 0.0, sin(angle) * reach)
 
 
+func _stay_point(target: Vector3) -> Vector3:
+	if not _has_stay:
+		return target
+	return Vector3(
+		clampf(target.x, _stay_min.x, _stay_max.x),
+		target.y,
+		clampf(target.z, _stay_min.y, _stay_max.y)
+	)
+
+
 func _move_toward(target: Vector3) -> bool:
+	target = _stay_point(target)
 	var flat := Vector3(target.x, global_position.y, target.z)
+	_move_goal = flat
 	var offset := flat - global_position
 	if offset.length() <= 1.1:
 		velocity.x = 0.0
 		velocity.z = 0.0
+		_stuck_elapsed = 0.0
 		return true
 	var direction := offset.normalized()
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
 	_look_at_flat(flat)
 	return false
+
+
+func _recover_if_stuck(delta: float) -> void:
+	if _state != State.PATROL and _state != State.CHASE and _state != State.LEASH:
+		_stuck_elapsed = 0.0
+		return
+	if velocity.x == 0.0 and velocity.z == 0.0:
+		_stuck_elapsed = 0.0
+		_stuck_origin = global_position
+		return
+	_stuck_elapsed += delta
+	if _stuck_elapsed < _stuck_time_s:
+		return
+	var moved := Vector2(global_position.x - _stuck_origin.x, global_position.z - _stuck_origin.z).length()
+	_stuck_elapsed = 0.0
+	_stuck_origin = global_position
+	if moved >= _stuck_progress_m:
+		return
+	if _state == State.PATROL:
+		_advance_patrol()
+		return
+	var side := Vector3(-velocity.z, 0.0, velocity.x).normalized()
+	global_position += side * _stuck_progress_m
 
 
 func _look_at_flat(target: Vector3) -> void:
