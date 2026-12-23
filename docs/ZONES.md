@@ -47,11 +47,11 @@ The Cliff Stalker is the kill target of **The Stalker on the Cliff**, after the 
 
 ## Zone portals
 
-The southeast Low Lands portal loads the Zone 2 stub. Returning from that stub places the ranger at `from_zone_02`, northwest of the portal. Goblin Camp and Lake stay locked and blocked. They are visible. No destination is loaded.
+The southeast Low Lands portal loads Zone 2. Returning from the Low Lands places the ranger at `from_zone_02`, northwest of the portal. Goblin Camp and Lake stay locked and blocked. They are visible. No destination is loaded.
 
 | Edge | Destination | Role |
 | --- | --- | --- |
-| Southeast | Low Lands | Zone 2 stub |
+| Southeast | Low Lands | Zone 2 |
 | Southwest | Goblin Camp | Future zone, on the edge outside Safe Haven |
 | Northeast | Lake | Future zone |
 
@@ -62,3 +62,79 @@ Spoken lines, counts, and rewards are in `data/quests.json`. Zeelaah at Safe Hav
 - **Pests in the Berries.** Field Foxes in the strawberry fields, across the stream. Bring back 3 Fox Pelts.
 - **The Den in the Hills.** After the berry quest. Follow the wildlife path north and kill the Den Mother.
 - **The Stalker on the Cliff.** After the den quest, at level 4. Climb the eastern overlook and kill the Cliff Stalker.
+
+# Low Lands
+
+Zone 2. About 500 m by 500 m. X and Z run from -250 to 250.
+
+Visual vibe: dry golden grassland, rocky rises, corn farms, and a walled outpost. Fog is depth-based: it begins near 120 m and is full near 260 m, with a warm golden-ochre horizon so the watchtower still reads from the Crossroads. Zone 1 keeps `data/atmosphere.json`. The Low Lands overrides live in `data/zones/zone_02.json`.
+
+Greybox axes match Zone 1: origin at the zone center, +X east, -Z north. Layout, spawns, gather nodes, cows, and the outpost safe box are in `data/zones/zone_02.json`.
+
+## Points of interest
+
+### NW Entrance (`-160, 4, -160`)
+
+Arrival from Briarwood Overlook. Spawn point `from_zone_01` and the return portal to Zone 1 sit here. Death respawn is inside All Hands Outpost, not at this entrance.
+
+### Rocky Ground (north and center)
+
+From about `(-65, 2, -165)` to `(75, 2, -35)`. Pebbles, boulders, and dead trees. Dead trees have no `ShadeZone`. Eight Angry Alpacas (`alpaca_01`) use `patrol_pack` here. Zone area id: `rocky_terrain`.
+
+### Western Grass
+
+From about `(-185, 0, 35)` to `(-135, 0, 150)`. Tall grass, six Fresh Grass gather nodes, and eight Lowland Boars (`boar_01`) using `patrol_short`. Zone area id: `western_grass`. Living trees here cast shade.
+
+### Lost Traveller (`-60, 0, 40`)
+
+Gives **Hides for the Road**.
+
+### Zeblun's Farm (`-110, 0, 175`)
+
+Farmhouse, porch, and a fenced `CowPenArea`. Farmer Zeblun gives **Cows in the Corn** and, after that, **Bulls at the Fence**. Living trees near the farmhouse cast shade.
+
+### Corn Fields
+
+From about `(-25, 0, 175)` to `(75, 0, 190)`. Corn stalks are colored meshes. Three stray cows wander here. Holding Fresh Grass within 4 m makes a cow follow. Leading it into Zeblun's pen consumes one Fresh Grass and counts toward the cow quest.
+
+### Crossroads (`25, 0, 90`)
+
+A rock path runs east-southeast from here to the outpost southwest gate.
+
+### Bull Range
+
+From about `(125, 1, -75)` to `(205, 2, -15)`. Six Angry Bulls (`bull_01`) use `patrol_wide`. Redhorn the Stampede (`bull_boss`) uses `patrol_boss` on the far northeast edge. Zone area ids: `outpost_north` and `outpost_ne`.
+
+### All Hands Outpost (`160, 0, 110`)
+
+Walled compound about 60 m by 55 m. Watchtower on the northwest corner. Southwest gate opens onto the rock path. The interior `SafeZone` is a box covering the compound, so a pulled enemy resets anywhere inside the walls. Death respawn is inside that safe zone. Living trees in the courtyard cast shade.
+
+Outpost NPCs and services:
+
+- Innkeeper Maren: rest for 5 copper to full HP, optional rest until Morning, and **Stew for the Inn**
+- Captain Harlan: **Redhorn's Bounty**
+- Smithy Bram: sells Steel Spear and Leather Vest
+- Scoutmaster Kael: **A Ranger's Edge**, which unlocks Snare Trap on key 6
+- Quartermaster Tamsin: buys pelts, hides, cuts, and horns; sells Health Potion and Spiced Boar Stew
+- Two gate guards
+
+## Zone portals
+
+| Edge | Destination | Role |
+| --- | --- | --- |
+| Northwest | Briarwood Overlook | Return to Zone 1 |
+
+## Quests
+
+Spoken lines, counts, and rewards are in `data/quests.json`.
+
+- **Hides for the Road.** Lost Traveller. Collect 4 Alpaca Hides. Rewards 180 XP, 45 copper, and the Alpaca Cloak.
+- **Cows in the Corn.** Farmer Zeblun. Gather Fresh Grass and pen 3 stray cows. Rewards 200 XP, 50 copper, and three Health Potions.
+- **Bulls at the Fence.** Farmer Zeblun, after the cow quest, at level 6. Kill 4 Angry Bulls. Rewards 260 XP, 70 copper, and Zeblun's Spear.
+- **Stew for the Inn.** Innkeeper Maren. Collect 5 Boar Cuts. Rewards 190 XP, 55 copper, and three Spiced Boar Stews.
+- **A Ranger's Edge.** Scoutmaster Kael. Kill 3 Angry Alpacas with Thrown Spear. Rewards 220 XP and unlocks Snare Trap.
+- **Redhorn's Bounty.** Captain Harlan, at level 8. Kill Redhorn the Stampede. Rewards 450 XP, 150 copper, and the Warden Spear.
+
+## Missing models
+
+These stay stylized colored meshes until models are added: boar, corn, farmhouse, inn, watchtower, wall, and blacksmith buildings.

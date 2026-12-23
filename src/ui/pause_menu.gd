@@ -192,7 +192,7 @@ func _on_quit() -> void:
 
 
 func _other_panel_open() -> bool:
-	for node_name in ["InventoryPanel", "DialoguePanel", "VendorPanel"]:
+	for node_name in ["InventoryPanel", "DialoguePanel", "VendorPanel", "InnPanel"]:
 		var panel := get_parent().get_node_or_null(node_name)
 		if panel != null and panel.has_method("is_open") and panel.is_open():
 			return true

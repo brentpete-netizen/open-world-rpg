@@ -93,11 +93,18 @@ func item_def(item_id: String) -> Dictionary:
 	return _items.get(item_id, {})
 
 
-func vendor_stock_ids() -> Array[String]:
+func vendor_stock_ids(vendor_id: String = "wagon_vendor") -> Array[String]:
 	var ids: Array[String] = []
 	for item_id in _items.keys():
 		var item: Dictionary = _items[item_id]
-		if bool(item.get("vendor_stock", false)):
+		if not bool(item.get("vendor_stock", false)):
+			continue
+		var listed: Array = item.get("vendor_ids", [])
+		if listed.is_empty():
+			if vendor_id == "wagon_vendor":
+				ids.append(str(item_id))
+			continue
+		if vendor_id in listed:
 			ids.append(str(item_id))
 	ids.sort()
 	return ids
@@ -210,13 +217,26 @@ func take_damage(amount: float) -> void:
 
 
 func use_health_potion() -> bool:
-	var potion := item_def("health_potion")
-	if potion.is_empty() or item_count("health_potion") <= 0:
+	return use_consumable("health_potion")
+
+
+func use_consumable(item_id: String) -> bool:
+	var item := item_def(item_id)
+	if item.is_empty() or str(item.get("type", "")) != "consumable":
 		return false
-	if not remove_item("health_potion", 1):
+	if item_count(item_id) <= 0:
 		return false
-	heal(float(potion.get("heal_amount", 0)))
+	if not remove_item(item_id, 1):
+		return false
+	heal(float(item.get("heal_amount", 0)))
 	return true
+
+
+func restore_full_hp() -> void:
+	if _dead:
+		return
+	hp = max_hp
+	stats_changed.emit()
 
 
 func award_kill(enemy_id: String, xp_reward: int) -> void:

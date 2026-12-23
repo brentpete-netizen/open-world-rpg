@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://src/combat/skill_bar.gd" id="2_skills"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://src/world/interaction.gd" id="9_interact"]
 [ext_resource type="Script" path="res://src/save/save_game.gd" id="10_save"]
 [ext_resource type="Script" path="res://src/ui/pause_menu.gd" id="11_pause"]
+[ext_resource type="Script" path="res://src/ui/inn_panel.gd" id="12_inn"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_body"]
 radius = 0.35
@@ -65,6 +66,9 @@ script = ExtResource("7_dialogue")
 
 [node name="VendorPanel" type="CanvasLayer" parent="."]
 script = ExtResource("8_vendor")
+
+[node name="InnPanel" type="CanvasLayer" parent="."]
+script = ExtResource("12_inn")
 
 [node name="Interaction" type="Node" parent="."]
 script = ExtResource("9_interact")

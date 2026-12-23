@@ -54,5 +54,18 @@
     "cooldown_s": 6.0,
     "resource_cost": 0,
     "description": "Hits the target for weapon damage and heals the ranger the same amount. Unlocks at level 5."
+  },
+  {
+    "id": "snare_trap",
+    "slot": 6,
+    "name": "Snare Trap",
+    "type": "snare_root",
+    "range_m": 12.0,
+    "damage": 10,
+    "root_s": 4.0,
+    "cooldown_s": 16.0,
+    "resource_cost": 0,
+    "unlock_quest": "q_rangers_edge",
+    "description": "Snares a targeted enemy within 12 m, dealing 10 damage and rooting it in place for 4 seconds. Unlocks after A Ranger's Edge."
   }
 ]

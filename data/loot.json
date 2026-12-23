@@ -1,5 +1,9 @@
 {
   "badger_01": "badger_pelt",
   "wolf_01": "wolf_pelt",
-  "wolf_alpha": "wolf_pelt"
+  "wolf_alpha": "wolf_pelt",
+  "alpaca_01": "alpaca_hide",
+  "boar_01": "boar_cut",
+  "bull_01": "bull_horn",
+  "bull_boss": "bull_horn"
 }

@@ -25,6 +25,7 @@
     "max_hp_bonus": 15,
     "value_copper": 30,
     "vendor_stock": true,
+    "vendor_ids": ["wagon_vendor"],
     "description": "Heavy woven wool that keeps out the chill and cushions a stray claw."
   },
   {
@@ -35,6 +36,7 @@
     "max_hp_bonus": 15,
     "value_copper": 30,
     "vendor_stock": true,
+    "vendor_ids": ["wagon_vendor"],
     "description": "Soft boots with a green cast. They still turn a scrape."
   },
   {
@@ -45,6 +47,7 @@
     "max_hp_bonus": 15,
     "value_copper": 30,
     "vendor_stock": true,
+    "vendor_ids": ["wagon_vendor"],
     "description": "Stained gloves that pad the grip and the knuckles."
   },
   {
@@ -55,6 +58,7 @@
     "max_hp_bonus": 15,
     "value_copper": 30,
     "vendor_stock": true,
+    "vendor_ids": ["wagon_vendor"],
     "description": "A close leather cap, spotted but serviceable."
   },
   {
@@ -65,6 +69,7 @@
     "max_hp_bonus": 15,
     "value_copper": 30,
     "vendor_stock": true,
+    "vendor_ids": ["wagon_vendor"],
     "description": "A patched jerkin that takes the edge off a claw."
   },
   {
@@ -75,6 +80,7 @@
     "max_hp_bonus": 15,
     "value_copper": 30,
     "vendor_stock": true,
+    "vendor_ids": ["wagon_vendor"],
     "description": "Worn leggings that still cover a bad scrape."
   },
   {
@@ -85,6 +91,7 @@
     "max_hp_bonus": 15,
     "value_copper": 30,
     "vendor_stock": true,
+    "vendor_ids": ["wagon_vendor"],
     "description": "Leather wraps for the forearms, damp but sturdy."
   },
   {
@@ -94,6 +101,7 @@
     "heal_amount": 40,
     "value_copper": 10,
     "vendor_stock": true,
+    "vendor_ids": ["wagon_vendor", "quartermaster_tamsin"],
     "description": "A bitter herbal draught that restores 40 HP."
   },
   {
@@ -109,5 +117,92 @@
     "type": "loot",
     "value_copper": 12,
     "description": "Coarse grey fur. The Wagon Vendor pays decent copper for these."
+  },
+  {
+    "id": "fresh_grass",
+    "name": "Fresh Grass",
+    "type": "loot",
+    "value_copper": 2,
+    "description": "A cut bundle of sweet grass. Cows will follow it, and a farmer will pay a little copper."
+  },
+  {
+    "id": "alpaca_hide",
+    "name": "Alpaca Hide",
+    "type": "loot_quest",
+    "value_copper": 8,
+    "description": "A thick hide from an Angry Alpaca. Useful for quests or trade."
+  },
+  {
+    "id": "boar_cut",
+    "name": "Boar Cut",
+    "type": "loot_quest",
+    "value_copper": 7,
+    "description": "A usable cut from a Lowland Boar. The inn wants these for stew."
+  },
+  {
+    "id": "bull_horn",
+    "name": "Bull Horn",
+    "type": "loot",
+    "value_copper": 16,
+    "description": "A heavy horn from an Angry Bull. Quartermasters pay well for these."
+  },
+  {
+    "id": "alpaca_cloak",
+    "name": "Alpaca Cloak",
+    "type": "armor",
+    "slot": "back",
+    "max_hp_bonus": 28,
+    "value_copper": 55,
+    "description": "A warm cloak cut from alpaca hide. It turns a harder blow than traveler's wool."
+  },
+  {
+    "id": "zeblun_spear",
+    "name": "Zeblun's Spear",
+    "type": "weapon",
+    "slot": "main_hand",
+    "damage_bonus": 7,
+    "value_copper": 70,
+    "description": "A farm spear with a hardened head. Zeblun gives it to a ranger who clears his bulls."
+  },
+  {
+    "id": "steel_spear",
+    "name": "Steel Spear",
+    "type": "weapon",
+    "slot": "main_hand",
+    "damage_bonus": 6,
+    "value_copper": 55,
+    "vendor_stock": true,
+    "vendor_ids": ["smithy_bram"],
+    "description": "A straight steel spear from the outpost smithy."
+  },
+  {
+    "id": "leather_vest",
+    "name": "Leather Vest",
+    "type": "armor",
+    "slot": "chest",
+    "max_hp_bonus": 35,
+    "value_copper": 48,
+    "vendor_stock": true,
+    "vendor_ids": ["smithy_bram"],
+    "description": "A fitted leather vest that covers the chest better than patched farm gear."
+  },
+  {
+    "id": "warden_spear",
+    "name": "Warden Spear",
+    "type": "weapon",
+    "slot": "main_hand",
+    "damage_bonus": 11,
+    "value_copper": 120,
+    "description": "An outpost spear given for bringing down Redhorn the Stampede."
+  },
+  {
+    "id": "spiced_boar_stew",
+    "name": "Spiced Boar Stew",
+    "type": "consumable",
+    "heal_amount": 65,
+    "value_copper": 14,
+    "vendor_stock": true,
+    "vendor_ids": ["quartermaster_tamsin"],
+    "description": "A hot bowl of spiced boar stew that restores 65 HP."
   }
 ]

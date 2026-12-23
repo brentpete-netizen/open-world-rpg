@@ -10,6 +10,7 @@ var _quests: Array[Dictionary] = []
 var _accepted: Dictionary = {}
 var _completed: Dictionary = {}
 var _kills: Dictionary = {}
+var _herds: Dictionary = {}
 
 
 func _ready() -> void:
@@ -21,7 +22,7 @@ func _ready() -> void:
 	quests_changed.emit()
 
 
-func note_kill(enemy_id: String) -> void:
+func note_kill(enemy_id: String, skill_id: String = "") -> void:
 	for quest in _quests:
 		var quest_id := str(quest.get("id", ""))
 		if not _accepted.has(quest_id) or _completed.has(quest_id):
@@ -31,8 +32,22 @@ func note_kill(enemy_id: String) -> void:
 			continue
 		if str(objective.get("target_enemy_id", "")) != enemy_id:
 			continue
+		var required_skill := str(objective.get("required_skill", ""))
+		if not required_skill.is_empty() and required_skill != skill_id:
+			continue
 		_kills[quest_id] = int(_kills.get(quest_id, 0)) + 1
 	quests_changed.emit()
+
+
+func note_herd(quest_id: String = "q_cows_in_corn") -> void:
+	if not _accepted.has(quest_id) or _completed.has(quest_id):
+		return
+	_herds[quest_id] = int(_herds.get(quest_id, 0)) + 1
+	quests_changed.emit()
+
+
+func is_complete(quest_id: String) -> bool:
+	return _completed.has(quest_id)
 
 
 func quest_for_npc(npc_id: String) -> Dictionary:
@@ -105,7 +120,8 @@ func turn_in(quest_id: String) -> void:
 		if stats == null:
 			return
 		var objective: Dictionary = quest.get("objective", {})
-		if str(objective.get("type", "")) == "collect_from_kill":
+		var objective_type := str(objective.get("type", ""))
+		if objective_type == "collect_from_kill" or objective_type == "collect_item":
 			var item_id := str(objective.get("item_id", ""))
 			var need := int(objective.get("required_count", 0))
 			if not stats.remove_item(item_id, need):
@@ -127,6 +143,7 @@ func export_state() -> Dictionary:
 		"accepted": _accepted.keys(),
 		"completed": _completed.keys(),
 		"kills": _kills.duplicate(),
+		"herds": _herds.duplicate(),
 	}
 
 
@@ -134,6 +151,7 @@ func apply_state(data: Dictionary) -> void:
 	_accepted.clear()
 	_completed.clear()
 	_kills.clear()
+	_herds.clear()
 	for quest_id in data.get("accepted", []):
 		_accepted[str(quest_id)] = true
 	for quest_id in data.get("completed", []):
@@ -141,6 +159,9 @@ func apply_state(data: Dictionary) -> void:
 	var kills: Dictionary = data.get("kills", {})
 	for quest_id in kills.keys():
 		_kills[str(quest_id)] = int(kills[quest_id])
+	var herds: Dictionary = data.get("herds", {})
+	for quest_id in herds.keys():
+		_herds[str(quest_id)] = int(herds[quest_id])
 	quests_changed.emit()
 
 
@@ -151,18 +172,26 @@ func objective_complete(quest: Dictionary) -> bool:
 func progress_count(quest: Dictionary) -> int:
 	var objective: Dictionary = quest.get("objective", {})
 	var kind := str(objective.get("type", ""))
-	if kind == "collect_from_kill":
+	if kind == "collect_from_kill" or kind == "collect_item":
 		var stats := _stats()
 		if stats == null:
 			return 0
 		return stats.item_count(str(objective.get("item_id", "")))
 	if kind == "kill":
 		return int(_kills.get(str(quest.get("id", "")), 0))
+	if kind == "herd":
+		return int(_herds.get(str(quest.get("id", "")), 0))
+	if kind == "gather_and_herd":
+		return int(_herds.get(str(quest.get("id", "")), 0))
 	return 0
 
 
 func required_count(quest: Dictionary) -> int:
 	var objective: Dictionary = quest.get("objective", {})
+	if str(objective.get("type", "")) == "gather_and_herd":
+		return int(objective.get("herd_count", 0))
+	if str(objective.get("type", "")) == "herd":
+		return int(objective.get("herd_count", objective.get("required_count", 0)))
 	return int(objective.get("required_count", 0))
 
 
@@ -171,7 +200,19 @@ func progress_label(quest: Dictionary) -> String:
 	var kind := str(objective.get("type", ""))
 	var current := mini(progress_count(quest), required_count(quest))
 	var need := required_count(quest)
-	if kind == "collect_from_kill":
+	if kind == "gather_and_herd":
+		var stats := _stats()
+		var grass := 0
+		if stats != null:
+			grass = stats.item_count(str(objective.get("item_id", "")))
+		var grass_need := int(objective.get("required_count", 0))
+		var herd := int(_herds.get(str(quest.get("id", "")), 0))
+		var herd_need := int(objective.get("herd_count", 0))
+		return "Grass: %s/%s  Cows: %s/%s" % [mini(grass, grass_need), grass_need, mini(herd, herd_need), herd_need]
+	if kind == "herd":
+		var herd_now := int(_herds.get(str(quest.get("id", "")), 0))
+		return "Cows: %s/%s" % [mini(herd_now, need), need]
+	if kind == "collect_from_kill" or kind == "collect_item":
 		var stats := _stats()
 		var item_name := str(objective.get("item_id", "Item"))
 		if stats != null:

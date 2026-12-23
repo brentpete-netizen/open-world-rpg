@@ -88,7 +88,12 @@ func _refresh() -> void:
 		var item: Dictionary = stats.item_def(item_id)
 		var count: int = stats.item_count(item_id)
 		var caption := "%s x%s" % [item.get("name", item_id), count]
-		if str(item.get("slot", "")).is_empty():
+		if str(item.get("type", "")) == "consumable":
+			var use_button := Button.new()
+			use_button.text = "Use %s" % caption
+			use_button.pressed.connect(_use.bind(item_id))
+			_body.add_child(use_button)
+		elif str(item.get("slot", "")).is_empty():
 			_body.add_child(_label(caption))
 		else:
 			var button := Button.new()
@@ -101,6 +106,12 @@ func _equip(item_id: String) -> void:
 	var stats := _stats()
 	if stats != null:
 		stats.equip_from_bag(item_id)
+
+
+func _use(item_id: String) -> void:
+	var stats := _stats()
+	if stats != null and stats.has_method("use_consumable"):
+		stats.use_consumable(item_id)
 
 
 func _equipped_name(stats: Node, slot: String) -> String:

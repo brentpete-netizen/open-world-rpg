@@ -46,6 +46,86 @@
       ],
       "idle": "Idle_B"
     },
+    "lost_traveller": {
+      "path": "res://src/assets/models/characters/Rogue_Hooded.glb",
+      "scale": 1.0,
+      "yaw_deg": 180.0,
+      "offset": [0.0, -1.0, 0.0],
+      "animation_libraries": [
+        "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb"
+      ],
+      "idle": "Idle_A"
+    },
+    "farmer_zeblun": {
+      "path": "res://src/assets/models/characters/Barbarian.glb",
+      "scale": 1.0,
+      "yaw_deg": 160.0,
+      "offset": [0.0, -1.0, 0.0],
+      "animation_libraries": [
+        "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb"
+      ],
+      "idle": "Idle_B"
+    },
+    "innkeeper_maren": {
+      "path": "res://src/assets/models/characters/Mage.glb",
+      "scale": 1.0,
+      "yaw_deg": 180.0,
+      "offset": [0.0, -1.0, 0.0],
+      "animation_libraries": [
+        "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb"
+      ],
+      "idle": "Idle_A"
+    },
+    "captain_harlan": {
+      "path": "res://src/assets/models/characters/Knight.glb",
+      "scale": 1.0,
+      "yaw_deg": 200.0,
+      "offset": [0.0, -1.0, 0.0],
+      "animation_libraries": [
+        "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb"
+      ],
+      "idle": "Idle_A"
+    },
+    "smithy_bram": {
+      "path": "res://src/assets/models/characters/Barbarian.glb",
+      "scale": 1.0,
+      "yaw_deg": 140.0,
+      "offset": [0.0, -1.0, 0.0],
+      "animation_libraries": [
+        "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb"
+      ],
+      "idle": "Idle_B"
+    },
+    "scoutmaster_kael": {
+      "path": "res://src/assets/models/characters/Ranger.glb",
+      "scale": 1.0,
+      "yaw_deg": 180.0,
+      "offset": [0.0, -1.0, 0.0],
+      "animation_libraries": [
+        "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb"
+      ],
+      "idle": "Idle_A"
+    },
+    "quartermaster_tamsin": {
+      "path": "res://src/assets/models/characters/Rogue.glb",
+      "scale": 1.0,
+      "yaw_deg": 180.0,
+      "offset": [0.0, -1.0, 0.0],
+      "animation_libraries": [
+        "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb"
+      ],
+      "idle": "Idle_A"
+    },
+    "outpost_guard": {
+      "path": "res://src/assets/models/characters/Knight.glb",
+      "scale": 1.0,
+      "yaw_deg": 200.0,
+      "offset": [0.0, -1.0, 0.0],
+      "animation_libraries": [
+        "res://src/assets/models/characters/animations/Rig_Medium/Rig_Medium_General.glb"
+      ],
+      "idle": "Idle_A"
+    },
     "guard": {
       "path": "res://src/assets/models/characters/Knight.glb",
       "scale": 1.0,
@@ -91,6 +171,45 @@
       "attack": "Attack",
       "move_clip": "run"
     },
+    "boar_01": {
+      "path": "",
+      "scale": 1.0,
+      "yaw_deg": 180.0,
+      "offset": [0.0, 0.0, 0.0]
+    },
+    "alpaca_01": {
+      "path": "res://src/assets/models/enemies/Alpaca.gltf",
+      "scale": 1.05,
+      "yaw_deg": 180.0,
+      "offset": [0.0, 0.0, 0.0],
+      "idle": "Idle",
+      "walk": "Walk",
+      "run": "Gallop",
+      "attack": "Attack_Headbutt",
+      "move_clip": "walk"
+    },
+    "bull_01": {
+      "path": "res://src/assets/models/enemies/Bull.gltf",
+      "scale": 1.15,
+      "yaw_deg": 180.0,
+      "offset": [0.0, 0.0, 0.0],
+      "idle": "Idle",
+      "walk": "Walk",
+      "run": "Gallop",
+      "attack": "Attack_Headbutt",
+      "move_clip": "walk"
+    },
+    "bull_boss": {
+      "path": "res://src/assets/models/enemies/Bull.gltf",
+      "scale": 1.45,
+      "yaw_deg": 180.0,
+      "offset": [0.0, 0.0, 0.0],
+      "idle": "Idle",
+      "walk": "Walk",
+      "run": "Gallop",
+      "attack": "Attack_Headbutt",
+      "move_clip": "run"
+    },
     "big_bad_01": {
       "path": "res://src/assets/models/enemies/Stag.gltf",
       "scale": 1.7,
@@ -128,6 +247,44 @@
     "res://src/assets/models/nature/Pine_5.gltf"
   ],
   "tree_scale": 1.15,
+  "cow": {
+    "path": "res://src/assets/models/enemies/Cow.gltf",
+    "scale": 1.0,
+    "yaw_deg": 180.0,
+    "offset": [0.0, 0.0, 0.0],
+    "idle": "Idle",
+    "walk": "Walk",
+    "run": "Gallop",
+    "move_clip": "walk"
+  },
+  "dead_trees": [
+    "res://src/assets/models/nature/DeadTree_1.gltf",
+    "res://src/assets/models/nature/DeadTree_2.gltf",
+    "res://src/assets/models/nature/DeadTree_3.gltf",
+    "res://src/assets/models/nature/DeadTree_4.gltf",
+    "res://src/assets/models/nature/DeadTree_5.gltf"
+  ],
+  "living_trees": [
+    "res://src/assets/models/nature/CommonTree_1.gltf",
+    "res://src/assets/models/nature/CommonTree_2.gltf",
+    "res://src/assets/models/nature/CommonTree_3.gltf",
+    "res://src/assets/models/nature/CommonTree_4.gltf",
+    "res://src/assets/models/nature/CommonTree_5.gltf"
+  ],
+  "tall_grass": [
+    "res://src/assets/models/nature/Grass_Common_Tall.gltf",
+    "res://src/assets/models/nature/Grass_Wispy_Tall.gltf"
+  ],
+  "pebbles": [
+    "res://src/assets/models/nature/Pebble_Round_1.gltf",
+    "res://src/assets/models/nature/Pebble_Round_2.gltf",
+    "res://src/assets/models/nature/Pebble_Round_3.gltf",
+    "res://src/assets/models/nature/Pebble_Square_1.gltf"
+  ],
+  "rock_path": [
+    "res://src/assets/models/nature/RockPath_Round_Wide.gltf",
+    "res://src/assets/models/nature/RockPath_Square_Wide.gltf"
+  ],
   "rocks": [
     "res://src/assets/models/nature/Rock_Medium_1.gltf",
     "res://src/assets/models/nature/Rock_Medium_2.gltf",

@@ -10,6 +10,7 @@ const EXPECTED_IDS: Array[String] = [
 	"natures_repose",
 	"health_potion",
 	"natures_strike",
+	"snare_trap",
 ]
 
 var _skills: Array[Dictionary] = []
@@ -31,6 +32,9 @@ func _ready() -> void:
 	var stats := _stats()
 	if stats != null:
 		stats.inventory_changed.connect(_refresh)
+	var quests := get_parent().get_node_or_null("QuestLog")
+	if quests != null and quests.has_signal("quests_changed"):
+		quests.quests_changed.connect(_refresh)
 
 
 func set_in_tree_shade(active: bool) -> void:
@@ -147,6 +151,10 @@ func _activate(index: int) -> void:
 		_detail.text = "%s unlocks at level %s." % [skill["name"], min_level]
 		_refresh()
 		return
+	if _quest_locked(skill):
+		_detail.text = "%s unlocks after A Ranger's Edge." % skill["name"]
+		_refresh()
+		return
 	var skill_type := str(skill.get("type", ""))
 	match skill_type:
 		"melee_auto_attack":
@@ -190,6 +198,16 @@ func _activate(index: int) -> void:
 				Audio.play_sfx("natures_strike")
 				_cooldown_left[index] = float(skill["cooldown_s"])
 				_detail.text = "%s hits for %s and restores %s HP." % [skill["name"], healed, healed]
+		"snare_root":
+			if not _hit_target(skill):
+				_detail.text = "%s needs a target in range." % skill["name"]
+			else:
+				var target := _target()
+				if target != null and target.has_method("apply_root"):
+					target.apply_root(float(skill.get("root_s", 0.0)))
+				attacked.emit()
+				_cooldown_left[index] = float(skill["cooldown_s"])
+				_detail.text = "%s hits for %s and roots the target." % [skill["name"], skill.get("damage", 0)]
 		"consumable_heal":
 			if stats == null or stats.item_count("health_potion") <= 0:
 				_detail.text = "No Health Potion left."
@@ -211,6 +229,8 @@ func _refresh() -> void:
 		var line := "%s  %s" % [skill["slot"], skill["name"]]
 		var stats := _stats()
 		if stats != null and int(stats.level) < int(skill.get("min_level", 1)):
+			line += "\nLocked"
+		elif _quest_locked(skill):
 			line += "\nLocked"
 		elif str(skill.get("type", "")) == "melee_auto_attack":
 			line += "\n" + ("ON" if _auto_attack_on else "OFF")
@@ -259,7 +279,10 @@ func _hit_target(skill: Dictionary) -> bool:
 		return false
 	if not target.has_method("take_damage"):
 		return false
-	target.take_damage(_attack_damage(skill))
+	var dealt := float(skill.get("damage", 0))
+	if str(skill.get("type", "")) != "snare_root":
+		dealt = _attack_damage(skill)
+	target.take_damage(dealt, str(skill.get("id", "")))
 	return true
 
 
@@ -302,6 +325,16 @@ func _target() -> Node3D:
 	if target == null or not is_instance_valid(target):
 		return null
 	return target as Node3D
+
+
+func _quest_locked(skill: Dictionary) -> bool:
+	var quest_id := str(skill.get("unlock_quest", ""))
+	if quest_id.is_empty():
+		return false
+	var quests := get_parent().get_node_or_null("QuestLog")
+	if quests == null or not quests.has_method("is_complete"):
+		return true
+	return not bool(quests.is_complete(quest_id))
 
 
 func _stats() -> Node:

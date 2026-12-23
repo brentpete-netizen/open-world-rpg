@@ -12,6 +12,7 @@ var _sky_material: ProceduralSkyMaterial
 var _sun: DirectionalLight3D
 var _campfires: Array[OmniLight3D] = []
 var _flicker_t := 0.0
+var _zone_horizon := Color(0, 0, 0, 0)
 
 
 func _ready() -> void:
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_day_length_s = float(_data["day_length_real_minutes"]) * 60.0
 	time_hours = float(_data["start_time_hours"])
 	_bind_scene()
+	_apply_zone_overrides()
 	_apply_lighting()
 	_refresh_period()
 
@@ -34,6 +36,45 @@ func _process(delta: float) -> void:
 	_apply_lighting()
 	_refresh_period()
 	_apply_campfires()
+
+
+func set_time_hours(hours: float) -> void:
+	time_hours = fposmod(hours, 24.0)
+	_apply_lighting()
+	_refresh_period()
+
+
+func _apply_zone_overrides() -> void:
+	var zone := get_parent()
+	if zone == null:
+		return
+	var blockout := zone.get_node_or_null("ZoneBlockout")
+	if blockout == null:
+		return
+	var path := str(blockout.get("zone_path"))
+	if path.is_empty():
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var atmosphere: Dictionary = (parsed as Dictionary).get("atmosphere", {})
+	if atmosphere.is_empty() or _environment == null:
+		return
+	if atmosphere.has("fog_enabled"):
+		_environment.fog_enabled = bool(atmosphere["fog_enabled"])
+	if str(atmosphere.get("fog_mode", "")) == "depth":
+		_environment.fog_mode = Environment.FOG_MODE_DEPTH
+		_environment.fog_depth_begin = float(atmosphere.get("fog_depth_begin_m", 0.0))
+		_environment.fog_depth_end = float(atmosphere.get("fog_depth_end_m", 0.0))
+	if atmosphere.has("fog_density"):
+		_environment.fog_density = float(atmosphere["fog_density"])
+	if atmosphere.has("horizon_color"):
+		_zone_horizon = _color(atmosphere["horizon_color"])
+		_zone_horizon.a = 1.0
+		_environment.fog_light_color = _zone_horizon
+		if _sky_material != null:
+			_sky_material.sky_horizon_color = _zone_horizon
+			_sky_material.ground_horizon_color = _zone_horizon
 
 
 func _load_atmosphere() -> Dictionary:
@@ -85,13 +126,13 @@ func _apply_lighting() -> void:
 		_sun.light_energy = float(sample["light_energy"])
 	if _environment != null:
 		_environment.ambient_light_energy = float(sample["ambient_energy"])
-		var horizon := _color(sample["sky_horizon"])
+		var horizon := _horizon_color(sample)
 		_environment.fog_light_color = horizon
 	if _sky_material != null:
 		_sky_material.sky_top_color = _color(sample["sky_top"])
-		_sky_material.sky_horizon_color = _color(sample["sky_horizon"])
+		_sky_material.sky_horizon_color = _horizon_color(sample)
 		_sky_material.ground_bottom_color = _color(sample["ground_bottom"])
-		_sky_material.ground_horizon_color = _color(sample["ground_horizon"])
+		_sky_material.ground_horizon_color = _horizon_color(sample)
 
 
 func _apply_campfires() -> void:
@@ -183,6 +224,12 @@ func _lerp_rgb(from_value: Variant, to_value: Variant, weight: float) -> Array:
 		lerpf(float(a[1]), float(b[1]), weight),
 		lerpf(float(a[2]), float(b[2]), weight),
 	]
+
+
+func _horizon_color(sample: Dictionary) -> Color:
+	if _zone_horizon.a > 0.0:
+		return _zone_horizon
+	return _color(sample["sky_horizon"])
 
 
 func _color(values: Variant) -> Color:

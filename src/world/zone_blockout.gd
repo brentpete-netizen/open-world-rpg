@@ -9,6 +9,9 @@ const Audio := preload("res://src/scripts/core/audio_lookup.gd")
 const Game := preload("res://src/scripts/core/game_state_lookup.gd")
 const ZonePortalScene := preload("res://src/scenes/core/zone_portal.tscn")
 const SpawnPointScript := preload("res://src/scripts/core/spawn_point.gd")
+const GatherableScript := preload("res://src/world/gatherable_node.gd")
+const CowScript := preload("res://src/world/stray_cow.gd")
+const CowPenScript := preload("res://src/world/cow_pen_area.gd")
 const ATMOSPHERE_PATH := "res://data/atmosphere.json"
 const COMBAT_PATH := "res://data/combat.json"
 
@@ -41,9 +44,17 @@ func _ready() -> void:
 		if typeof(entry) == TYPE_DICTIONARY:
 			_add_volume(entry)
 	_add_trees(data)
+	_add_dead_trees(data)
+	_add_living_trees(data)
+	_add_scatter(data.get("pebbles", []), _models.get("pebbles", []), 1.0)
+	_add_scatter(data.get("tall_grass", []), _models.get("tall_grass", []), 1.0)
+	_add_scatter(data.get("rock_path", []), _models.get("rock_path", []), 1.0)
 	_add_rocks(data.get("rocks", []), float(_models.get("rock_scale", 1.0)))
 	_add_rocks(data.get("boulders", []), float(_models.get("boulder_scale", 1.0)))
 	_add_safe_zone(data.get("safe_zone", {}))
+	_add_gatherables(data)
+	_add_cow_pen(data)
+	_add_cows(data)
 	for entry in data.get("portals", []):
 		if typeof(entry) == TYPE_DICTIONARY:
 			_add_portal(entry)
@@ -126,6 +137,8 @@ func _add_volume(entry: Dictionary) -> void:
 	if entry.has("interact"):
 		root.add_to_group("interactable")
 		root.set_meta("interact_id", str(entry["interact"]))
+	if entry.has("model_id"):
+		root.set_meta("model_id", str(entry["model_id"]))
 	if str(entry.get("id", "")) == "campfire":
 		_add_campfire_light(root)
 		_try_campfire_visual(root)
@@ -143,9 +156,12 @@ func _add_volume(entry: Dictionary) -> void:
 
 func _try_npc_visual(root: Node3D, volume_id: String) -> void:
 	var npcs: Dictionary = _models.get("npcs", {})
-	if not npcs.has(volume_id):
+	var model_id := volume_id
+	if root.has_meta("model_id"):
+		model_id = str(root.get_meta("model_id"))
+	if not npcs.has(model_id):
 		return
-	var entry: Dictionary = npcs[volume_id]
+	var entry: Dictionary = npcs[model_id]
 	if str(entry.get("path", "")).is_empty():
 		return
 	if volume_id != "wagon_vendor":
@@ -374,25 +390,32 @@ func _hide_mesh_children(root: Node) -> void:
 func _add_safe_zone(entry: Dictionary) -> void:
 	if entry.is_empty():
 		return
-	var radius := float(entry["radius"])
 	var area := Area3D.new()
 	area.name = "SafeZone"
 	area.position = _vec(entry["position"])
 	area.add_to_group("safe_zone")
-	area.set_meta("radius", radius)
 	area.monitoring = false
-	var disc := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = 0.08
-	disc.mesh = mesh
-	disc.position = Vector3(0.0, 0.05, 0.0)
+	var marker := MeshInstance3D.new()
 	var material := _material("#d8c07a")
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.albedo_color.a = 0.28
-	disc.material_override = material
-	area.add_child(disc)
+	if entry.has("size"):
+		var size := _vec(entry["size"])
+		area.set_meta("half_extents", Vector3(size.x * 0.5, size.y * 0.5, size.z * 0.5))
+		var box := BoxMesh.new()
+		box.size = Vector3(size.x, 0.08, size.z)
+		marker.mesh = box
+	else:
+		var radius := float(entry["radius"])
+		area.set_meta("radius", radius)
+		var disc := CylinderMesh.new()
+		disc.top_radius = radius
+		disc.bottom_radius = radius
+		disc.height = 0.08
+		marker.mesh = disc
+	marker.position = Vector3(0.0, 0.05, 0.0)
+	marker.material_override = material
+	area.add_child(marker)
 	add_child(area)
 
 
@@ -470,6 +493,14 @@ func _enemy_color(enemy_id: String) -> String:
 			return "#4e5964"
 		"big_bad_01":
 			return "#6e2e2e"
+		"boar_01":
+			return "#6b4a32"
+		"alpaca_01":
+			return "#d8c8a0"
+		"bull_01":
+			return "#6a3a28"
+		"bull_boss":
+			return "#8a2a22"
 		_:
 			return "#cccccc"
 
@@ -549,6 +580,159 @@ func _material(hex_color: String) -> StandardMaterial3D:
 	material.albedo_color = Color.html(hex_color)
 	material.roughness = 0.92
 	return material
+
+
+func _add_dead_trees(data: Dictionary) -> void:
+	var height := float(data.get("dead_tree_height", data.get("tree_height", 8.0)))
+	var radius := float(data.get("dead_tree_radius", data.get("tree_radius", 0.7)))
+	var paths: Array = _models.get("dead_trees", [])
+	var tree_scale := float(_models.get("tree_scale", 1.0))
+	var tree_index := 0
+	for entry in data.get("dead_trees", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var body := _tree_body(_vec(entry["position"]), height, radius, "#6a5a48")
+		_attach_tree_visual(body, paths, tree_index, height, tree_scale)
+		add_child(body)
+		tree_index += 1
+
+
+func _add_living_trees(data: Dictionary) -> void:
+	var height := float(data.get("living_tree_height", data.get("tree_height", 8.0)))
+	var radius := float(data.get("living_tree_radius", data.get("tree_radius", 0.7)))
+	var shade_radius := float(data.get("shade_radius", 4.0))
+	var paths: Array = _models.get("living_trees", [])
+	var tree_scale := float(_models.get("tree_scale", 1.0))
+	var tree_index := 0
+	for entry in data.get("living_trees", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var body := _tree_body(_vec(entry["position"]), height, radius, "#3d7a45")
+		var area := Area3D.new()
+		area.set_script(ShadeScript)
+		area.position = Vector3(0.0, -height * 0.5, 0.0)
+		var area_shape_node := CollisionShape3D.new()
+		var area_shape := SphereShape3D.new()
+		area_shape.radius = shade_radius
+		area_shape_node.shape = area_shape
+		area.add_child(area_shape_node)
+		body.add_child(area)
+		_attach_tree_visual(body, paths, tree_index, height, tree_scale)
+		add_child(body)
+		tree_index += 1
+
+
+func _tree_body(base: Vector3, height: float, radius: float, color: String) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.position = base + Vector3(0.0, height * 0.5, 0.0)
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius * 1.35
+	mesh.height = height
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.mesh = mesh
+	mesh_node.material_override = _material(color)
+	body.add_child(mesh_node)
+	var shape_node := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	shape_node.shape = shape
+	body.add_child(shape_node)
+	return body
+
+
+func _attach_tree_visual(body: StaticBody3D, paths: Array, tree_index: int, height: float, tree_scale: float) -> void:
+	if paths.is_empty():
+		return
+	var path := str(paths[tree_index % paths.size()])
+	var tree := VisualModels.instantiate_path(path)
+	if tree == null:
+		return
+	var mesh_node := body.get_child(0)
+	if mesh_node is MeshInstance3D:
+		(mesh_node as MeshInstance3D).visible = false
+	tree.position = Vector3(0.0, -height * 0.5, 0.0)
+	_scatter_visual(tree, tree_scale)
+	body.add_child(tree)
+
+
+func _add_scatter(entries: Array, paths: Array, base_scale: float) -> void:
+	if paths.is_empty():
+		return
+	var index := 0
+	for entry in entries:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var path := str(paths[index % paths.size()])
+		var model := VisualModels.instantiate_path(path)
+		if model == null:
+			continue
+		var root := Node3D.new()
+		root.position = _vec(entry["position"])
+		_scatter_visual(model, base_scale)
+		root.add_child(model)
+		add_child(root)
+		index += 1
+
+
+func _add_gatherables(data: Dictionary) -> void:
+	var rules: Dictionary = data.get("gathering", {})
+	var respawn_s := float(rules.get("respawn_s", 0.0))
+	var item_id := str(rules.get("item_id", ""))
+	var label_text := str(rules.get("label", "Gather"))
+	var paths: Array = _models.get("tall_grass", [])
+	for entry in data.get("gatherables", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var node := Node3D.new()
+		node.set_script(GatherableScript)
+		node.name = str(entry.get("id", "gatherable"))
+		node.position = _vec(entry["position"])
+		add_child(node)
+		var visual: Node3D = null
+		if not paths.is_empty():
+			visual = VisualModels.instantiate_path(str(paths[0]))
+			if visual != null:
+				visual.scale = Vector3.ONE * 1.2
+		var payload := {
+			"id": str(entry.get("id", "")),
+			"item_id": str(entry.get("item_id", item_id)),
+			"respawn_s": float(entry.get("respawn_s", respawn_s)),
+		}
+		node.setup(payload, visual, str(entry.get("label", label_text)))
+
+
+func _add_cow_pen(data: Dictionary) -> void:
+	var pen: Dictionary = data.get("cow_pen", {})
+	if pen.is_empty():
+		return
+	var area := Area3D.new()
+	area.set_script(CowPenScript)
+	area.name = "CowPenArea"
+	area.position = _vec(pen["position"])
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = _vec(pen.get("size", [8, 3, 8]))
+	shape_node.shape = shape
+	area.add_child(shape_node)
+	add_child(area)
+	area.setup(data.get("cows", {}))
+	_add_label(area, str(pen.get("label", "Cow Pen")), float(shape.size.y) * 0.5 + 1.2)
+
+
+func _add_cows(data: Dictionary) -> void:
+	var rules: Dictionary = data.get("cows", {})
+	var combat: Dictionary = EnemyScript.load_combat()
+	for entry in rules.get("instances", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var cow := CharacterBody3D.new()
+		cow.set_script(CowScript)
+		cow.name = str(entry.get("id", "stray_cow"))
+		cow.position = _vec(entry["position"])
+		add_child(cow)
+		cow.setup(entry, rules, combat)
 
 
 func _vec(values: Array) -> Vector3:

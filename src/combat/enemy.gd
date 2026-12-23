@@ -45,6 +45,8 @@ var _stuck_progress_m := 0.0
 var _stuck_elapsed := 0.0
 var _stuck_origin := Vector3.ZERO
 var _move_goal := Vector3.ZERO
+var _root_left := 0.0
+var _last_skill_id := ""
 
 
 func configure(row: Dictionary, combat: Dictionary, spawn: Dictionary) -> void:
@@ -121,6 +123,18 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _root_left > 0.0:
+		_root_left = maxf(_root_left - delta, 0.0)
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if not is_on_floor():
+			velocity.y -= gravity_accel * delta
+		else:
+			velocity.y = 0.0
+		move_and_slide()
+		_refresh_label()
+		_refresh_visual()
+		return
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if _state != State.LEASH and _should_leash():
 		_begin_leash()
@@ -153,8 +167,14 @@ func _should_leash() -> bool:
 
 func _inside_safe_zone() -> bool:
 	for node in get_tree().get_nodes_in_group("safe_zone"):
-		var radius := float(node.get_meta("radius"))
-		if global_position.distance_to(node.global_position) <= radius:
+		if node.has_meta("half_extents"):
+			var half: Vector3 = node.get_meta("half_extents")
+			var offset := global_position - (node as Node3D).global_position
+			if absf(offset.x) <= half.x and absf(offset.z) <= half.z:
+				return true
+			continue
+		var radius := float(node.get_meta("radius", 0.0))
+		if global_position.distance_to((node as Node3D).global_position) <= radius:
 			return true
 	return false
 
@@ -240,9 +260,11 @@ func provoke() -> void:
 		_begin_chase()
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, skill_id: String = "") -> void:
 	if hp <= 0.0 or amount <= 0.0:
 		return
+	if not skill_id.is_empty():
+		_last_skill_id = skill_id
 	hp = maxf(hp - amount, 0.0)
 	_flash = "-%s" % amount
 	if hp <= 0.0:
@@ -250,6 +272,12 @@ func take_damage(amount: float) -> void:
 		return
 	Audio.play_sfx("enemy_hit")
 	provoke()
+
+
+func apply_root(duration_s: float) -> void:
+	_root_left = maxf(_root_left, duration_s)
+	velocity.x = 0.0
+	velocity.z = 0.0
 
 
 func _hit_player(player: Node3D) -> void:
@@ -275,7 +303,7 @@ func _die() -> void:
 			stats.award_kill(enemy_id, xp_reward)
 		var quests := player.get_node_or_null("QuestLog")
 		if quests != null and quests.has_method("note_kill"):
-			quests.note_kill(enemy_id)
+			quests.note_kill(enemy_id, _last_skill_id)
 		if player.has_method("clear_target") and player.get("current_target") == self:
 			player.clear_target()
 		elif player.get("current_target") == self:
@@ -296,7 +324,7 @@ func _tick_leash() -> void:
 
 
 func _next_patrol_point() -> Vector3:
-	if behavior == "patrol_short" or patrol_points.is_empty():
+	if behavior == "patrol_short" or behavior == "patrol_pack" or patrol_points.is_empty():
 		if _wander_target.distance_to(global_position) < 1.2:
 			_pick_wander_target()
 		return _wander_target
@@ -392,6 +420,8 @@ func _refresh_label() -> void:
 			state_name = "Attack"
 		State.LEASH:
 			state_name = "Leash"
+	if _root_left > 0.0:
+		state_name = "Rooted"
 	var line := "%s\n%s  %s/%s" % [display_name, state_name, hp, max_hp]
 	if not _flash.is_empty() and _state == State.ATTACK:
 		line += "\n%s" % _flash

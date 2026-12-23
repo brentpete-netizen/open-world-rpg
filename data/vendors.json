@@ -1,0 +1,17 @@
+[
+  {
+    "id": "wagon_vendor",
+    "name": "Wagon Vendor",
+    "buys_loot": true
+  },
+  {
+    "id": "smithy_bram",
+    "name": "Smithy Bram",
+    "buys_loot": false
+  },
+  {
+    "id": "quartermaster_tamsin",
+    "name": "Quartermaster Tamsin",
+    "buys_loot": true
+  }
+]

@@ -10,7 +10,7 @@ func ui_blocks_world() -> bool:
 	var stats := get_parent().get_node_or_null("PlayerStats")
 	if stats != null and stats.has_method("is_dead") and stats.is_dead():
 		return true
-	for node_name in ["InventoryPanel", "DialoguePanel", "VendorPanel", "PauseMenu"]:
+	for node_name in ["InventoryPanel", "DialoguePanel", "VendorPanel", "InnPanel", "PauseMenu"]:
 		var panel := get_parent().get_node_or_null(node_name)
 		if panel != null and panel.has_method("is_open") and panel.is_open():
 			return true
@@ -62,18 +62,53 @@ func try_nearest() -> void:
 func _open(target: Node) -> void:
 	var interact_id := str(target.get_meta("interact_id", ""))
 	_close_panels()
-	if interact_id == "wagon_vendor":
+	if bool(target.get_meta("gatherable", false)) and target.has_method("try_gather"):
+		target.try_gather(get_parent())
+		return
+	if _is_vendor(interact_id):
 		var vendor := get_parent().get_node_or_null("VendorPanel")
 		if vendor != null:
-			vendor.open()
+			vendor.open(interact_id)
+		return
+	var inn_data := _inn_data()
+	if not inn_data.is_empty() and interact_id == str(inn_data.get("npc_id", "")):
+		var inn := get_parent().get_node_or_null("InnPanel")
+		if inn != null and inn.has_method("open"):
+			inn.open(inn_data)
 		return
 	var dialogue := get_parent().get_node_or_null("DialoguePanel")
 	if dialogue != null:
 		dialogue.open_for_npc(interact_id)
 
 
+func _is_vendor(interact_id: String) -> bool:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/vendors.json"))
+	if typeof(parsed) != TYPE_ARRAY:
+		return interact_id == "wagon_vendor"
+	for entry in parsed:
+		if typeof(entry) == TYPE_DICTIONARY and str(entry.get("id", "")) == interact_id:
+			return true
+	return false
+
+
+func _inn_data() -> Dictionary:
+	var zone := get_tree().current_scene
+	if zone == null:
+		return {}
+	var blockout := zone.get_node_or_null("ZoneBlockout")
+	if blockout == null:
+		return {}
+	var path := str(blockout.get("zone_path"))
+	if path.is_empty():
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return (parsed as Dictionary).get("inn", {})
+
+
 func _close_panels() -> void:
-	for node_name in ["DialoguePanel", "VendorPanel"]:
+	for node_name in ["DialoguePanel", "VendorPanel", "InnPanel"]:
 		var panel := get_parent().get_node_or_null(node_name)
 		if panel != null and panel.has_method("close"):
 			panel.close()

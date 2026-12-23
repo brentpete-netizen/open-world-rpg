@@ -12,7 +12,7 @@ A single-player ranger moves through a small sunlit wilderness, hunting wildlife
 - PC and Mac.
 - Mouse and keyboard.
 - Real-time combat. Spear Jab toggles a continuous melee auto-attack while a hostile is targeted, and it turns off when that encounter ends.
-- Keys 1–5 use the action bar loaded from `data/skills.json`. Nature's Strike unlocks at level 5.
+- Keys 1–6 use the action bar loaded from `data/skills.json`. Nature's Strike unlocks at level 5. Snare Trap unlocks after A Ranger's Edge.
 - I opens the inventory. E interacts with a nearby NPC or the wagon.
 - Movement: W and S walk forward and back. A and D turn the character. Hold the left mouse button and A or D to strafe.
 - Camera: third-person follow. Free cursor by default. Hold left-click to steer the walk direction. A quick left-click targets an enemy, or talks to an NPC or the wagon within interact range. Tab targets the nearest enemy in sight, then cycles to the next nearest. The current target shows a ground halo and its name on the HUD. Mouse button 4 toggles auto-run. Hold right-click to look around while movement stays on the saved heading. Release swings the camera back behind the character.
@@ -34,7 +34,7 @@ Zones do not fork core systems. Movement, camera, combat, inventory, interaction
 Stats, prices, cooldowns, ranges, and enemy numbers are not hardcoded. They load from `/data/`.
 
 - `data/enemies.csv` holds Briarwood Overlook enemies. `attack_speed` is seconds between attacks. A higher number is a slower swing. `leash_radius` is how far that enemy will chase from home. `respawn_time_s` is how long that enemy stays dead before returning to its home spawn.
-- `data/skills.json` is the ranger action bar, slots 1–4. The field `resource_cost` is stamina.
+- `data/skills.json` is the ranger action bar, slots 1–6. The field `resource_cost` is stamina.
 - `data/items.json` is the item catalog. `value_copper` is the price in copper.
 - `data/quests.json` holds objectives, rewards, level gates, and spoken lines.
 - `data/player.json` holds walk speed, turn speed, jump velocity, gravity, mouse sensitivity, the camera boom, the left-click steer threshold, the camera return time, interact range, starting level, starting max HP, starting copper, the level cap, the XP table, the level-up bands, the starting kit, the death overlay time, and `hp_regen_per_s` by level.
@@ -42,6 +42,8 @@ Stats, prices, cooldowns, ranges, and enemy numbers are not hardcoded. They load
 - `data/combat.json` holds enemy attack range, move speed, gravity, the copper dropped on a kill, the target pick and halo sizes, the default nameplate height, and the nameplate clearance above a model.
 - `data/models.json` maps actor, campfire, and strawberry-field visuals. Field Foxes use the fox model on `badger_01`. The Cliff Stalker uses the stag model and its own move speed. Safe Haven uses the campfire model. The strawberry rows use the flower and flowering-bush models.
 - `data/zones/zone_01.json` holds the Zone 1 greybox volumes, interact markers, the camp spawn, the campfire respawn point, and the enemy spawn rows.
+- `data/zones/zone_02.json` holds the Low Lands layout, gather nodes, cows, outpost safe box, inn rest numbers, and Zone 2 atmosphere overrides.
+- `data/vendors.json` names each vendor and whether that vendor buys loot.
 
 Level 1 max HP is 100. Starting copper is 0. The stamina pool size is not set. Do not invent the stamina pool in code or in this document's tables. Add it to data when it is decided.
 
@@ -54,6 +56,7 @@ Level 1 max HP is 100. Starting copper is 0. The stamina pool size is not set. D
 | 3 | Nature's Repose | `buff_conditional_heal` | 15 s buff. Heals 4 HP every 1.5 s. 20 s cooldown. Ticks only while `in_tree_shade` is true. |
 | 4 | Health Potion | `consumable_heal` | Restores 40 HP immediately. 15 s cooldown. |
 | 5 | Nature's Strike | `strike_heal` | Unlocks at level 5. Hits a target in Spear Jab range for the ranger's current weapon damage and heals the ranger the same amount. 6 s cooldown. |
+| 6 | Snare Trap | `snare_root` | Unlocks after A Ranger's Edge. Hits a target within 12 m for 10 damage and roots it for 4 s. 16 s cooldown. A rooted enemy cannot move or attack until the root ends. |
 
 Nature's Repose uses authored shade triggers under the pines in the center of Briarwood Overlook. The buff ticks only while `in_tree_shade` is true. The ranger also recovers HP over time at the `hp_regen_per_s` rate for the current level in `data/player.json`: 2.0 at level 1, rising by 0.15 each level to 9.35 at level 50.
 
@@ -66,6 +69,8 @@ The Health Potion lives in two files. `data/skills.json` is the action-bar use: 
 The starter weapon is the Weathered Hunting Spear (`wooden_spear`). It is held in `main_hand`. Its `damage_bonus` is 0, so Spear Jab stays 12 and Thrown Spear stays 16. `damage_bonus` adds to both of those skills while that spear is equipped. The Iron-Tipped Spear adds 3. Neither spear has `vendor_stock`, so the wagon does not sell them. The iron spear is the reward for **Pests in the Berries**.
 
 The Traveler's Cloak is `back` armor with `max_hp_bonus` 15. The wagon sells it for 30 copper. Equipping it raises max HP by 15.
+
+Low Lands gear: Alpaca Cloak (`back`, +28 HP), Zeblun's Spear (+7), Steel Spear (+6, Smithy Bram, 55 copper), Leather Vest (`chest`, +35 HP, Smithy Bram, 48 copper), and Warden Spear (+11). Spiced Boar Stew restores 65 HP and is sold by Quartermaster Tamsin for 14 copper. The Health Potion stays 10 copper and is sold by the Zone 1 wagon and by Tamsin.
 
 The wagon also sells Moldy Leather for feet, hands, head, chest, legs, and arms. Each piece has `max_hp_bonus` 15 and costs 30 copper.
 
@@ -97,4 +102,8 @@ The Cliff Stalker patrols from the northeast to the east overlook, pauses to sur
 
 - Stamina pool size.
 - How many potions and cloaks the wagon carries.
-- Loaded destinations for the Goblin Camp and Lake portals. Those exits stay locked. The Low Lands portal loads a Zone 2 stub.
+- Loaded destinations for the Goblin Camp and Lake portals. Those exits stay locked.
+
+## Low Lands
+
+Zone 2 is the Low Lands, about 500 m by 500 m. The ranger arrives at the NW Entrance from Briarwood Overlook, can follow the Crossroads rock path to All Hands Outpost, and returns through the NW portal. Death respawn is inside the outpost. Innkeeper Maren restores full HP for 5 copper and can advance the clock to Morning. Smithy Bram and Quartermaster Tamsin keep their own stock, separate from the Zone 1 wagon.

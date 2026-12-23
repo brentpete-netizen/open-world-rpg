@@ -67,5 +67,142 @@
       "in_progress": "The stalker still patrols the eastern cliff. Use the ramp on the west face of the overlook, and don't let it corner you.",
       "complete": "The valley can breathe easier. Take this cloak—the cliff wind is colder than it looks."
     }
+  },
+  {
+    "id": "q_alpaca_hides",
+    "title": "Hides for the Road",
+    "giver_npc": "lost_traveller",
+    "location": "low_lands_trail",
+    "min_level": 5,
+    "objective": {
+      "type": "collect_from_kill",
+      "target_enemy_id": "alpaca_01",
+      "item_id": "alpaca_hide",
+      "required_count": 4
+    },
+    "rewards": {
+      "xp": 180,
+      "copper": 45,
+      "item_ids": ["alpaca_cloak"]
+    },
+    "dialogue": {
+      "offer": "Those alpacas came down off the rocks and tore my pack apart. Bring me four hides and I can mend a cloak worth wearing.",
+      "in_progress": "The Angry Alpacas still graze the rocky ground north of the trail. Four hides, if you can spare the fight.",
+      "complete": "That's enough hide to work with. Take the cloak—the Low Lands wind cuts deeper than it looks."
+    }
+  },
+  {
+    "id": "q_cows_in_corn",
+    "title": "Cows in the Corn",
+    "giver_npc": "farmer_zeblun",
+    "location": "zeblun_farm",
+    "min_level": 5,
+    "objective": {
+      "type": "gather_and_herd",
+      "item_id": "fresh_grass",
+      "required_count": 3,
+      "herd_count": 3
+    },
+    "rewards": {
+      "xp": 200,
+      "copper": 50,
+      "item_ids": ["health_potion", "health_potion", "health_potion"]
+    },
+    "dialogue": {
+      "offer": "Three of my cows wandered into the corn and will not come home. Cut fresh grass in the western field, lead them back with it, and pen all three.",
+      "in_progress": "Fresh grass grows in the western grass. Hold it near a stray cow, walk her to my pen, and do that for all three.",
+      "complete": "The cows are in and the corn can stand. Take these potions—you'll need them if the bulls start pushing north."
+    }
+  },
+  {
+    "id": "q_angry_bulls",
+    "title": "Bulls at the Fence",
+    "giver_npc": "farmer_zeblun",
+    "location": "zeblun_farm",
+    "min_level": 6,
+    "prerequisite_quest_id": "q_cows_in_corn",
+    "objective": {
+      "type": "kill",
+      "target_enemy_id": "bull_01",
+      "required_count": 4
+    },
+    "rewards": {
+      "xp": 260,
+      "copper": 70,
+      "item_ids": ["zeblun_spear"]
+    },
+    "dialogue": {
+      "offer": "With the cows home, the Angry Bulls are the next trouble. They range north of the outpost. Put down four of them and I'll give you my spare spear.",
+      "in_progress": "The bulls still hold the rise north of All Hands. Four of them, and watch the horns.",
+      "complete": "The fence line is quieter. Take this spear—it has seen farm work and worse."
+    }
+  },
+  {
+    "id": "q_boar_stew",
+    "title": "Stew for the Inn",
+    "giver_npc": "innkeeper_maren",
+    "location": "all_hands_inn",
+    "min_level": 5,
+    "objective": {
+      "type": "collect_from_kill",
+      "target_enemy_id": "boar_01",
+      "item_id": "boar_cut",
+      "required_count": 5
+    },
+    "rewards": {
+      "xp": 190,
+      "copper": 55,
+      "item_ids": ["spiced_boar_stew", "spiced_boar_stew", "spiced_boar_stew"]
+    },
+    "dialogue": {
+      "offer": "The inn pot is empty and the Lowland Boars are thick in the western grass. Bring me five boar cuts and I'll feed you properly.",
+      "in_progress": "Five boar cuts from the western grass. The guests are already asking for stew.",
+      "complete": "That fills the pot. Take three bowls of spiced stew—and rest here if the road has been hard."
+    }
+  },
+  {
+    "id": "q_rangers_edge",
+    "title": "A Ranger's Edge",
+    "giver_npc": "scoutmaster_kael",
+    "location": "all_hands_ranger_post",
+    "min_level": 5,
+    "objective": {
+      "type": "kill",
+      "target_enemy_id": "alpaca_01",
+      "required_count": 3,
+      "required_skill": "thrown_spear"
+    },
+    "rewards": {
+      "xp": 220,
+      "copper": 0,
+      "item_ids": []
+    },
+    "dialogue": {
+      "offer": "A ranger who only jabs will not last on these rocks. Drop three Angry Alpacas with Thrown Spear, and I'll teach you the snare.",
+      "in_progress": "Three alpacas, and the killing blow has to be Thrown Spear. The rocky ground north of the trail is thick with them.",
+      "complete": "Good throws. Snare Trap is yours—key 6. Root a beast before it closes the gap."
+    }
+  },
+  {
+    "id": "q_redhorn_bounty",
+    "title": "Redhorn's Bounty",
+    "giver_npc": "captain_harlan",
+    "location": "all_hands_watchtower",
+    "min_level": 8,
+    "objective": {
+      "type": "kill",
+      "target_enemy_id": "bull_boss",
+      "required_count": 1
+    },
+    "rewards": {
+      "xp": 450,
+      "copper": 150,
+      "item_ids": ["warden_spear"]
+    },
+    "dialogue": {
+      "offer": "Redhorn the Stampede holds the far northeast edge past the bull range. Bring him down and the outpost will pay, with a warden spear besides.",
+      "in_progress": "Redhorn still patrols the northeast rim. Do not let him pin you against the rocks.",
+      "complete": "The northeast is quiet enough to ride again. Take the bounty, and this spear."
+    }
   }
 ]
