@@ -324,7 +324,7 @@ func _tick_leash() -> void:
 
 
 func _next_patrol_point() -> Vector3:
-	if behavior == "patrol_short" or behavior == "patrol_pack" or patrol_points.is_empty():
+	if behavior == "patrol_short" or patrol_points.is_empty():
 		if _wander_target.distance_to(global_position) < 1.2:
 			_pick_wander_target()
 		return _wander_target

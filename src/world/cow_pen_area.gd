@@ -44,4 +44,11 @@ func _on_body_entered(body: Node) -> void:
 func _contains(body: Node3D) -> bool:
 	if body == null:
 		return false
-	return overlaps_body(body) or global_position.distance_to(body.global_position) <= 8.0
+	if overlaps_body(body):
+		return true
+	var shape_node := get_child(0) as CollisionShape3D
+	if shape_node == null or not (shape_node.shape is BoxShape3D):
+		return false
+	var box := shape_node.shape as BoxShape3D
+	var local := to_local(body.global_position)
+	return absf(local.x) <= box.size.x * 0.5 and absf(local.z) <= box.size.z * 0.5

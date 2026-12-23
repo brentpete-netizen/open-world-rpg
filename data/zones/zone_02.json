@@ -572,56 +572,56 @@
     {
       "enemy_id": "alpaca_01",
       "position": [-42, 3, -132],
-      "wander_radius": 10,
+      "patrol": [[-42, 3, -132], [-52, 3, -120], [-30, 3, -124]],
       "stay_min": [-65, -165],
       "stay_max": [75, -35]
     },
     {
       "enemy_id": "alpaca_01",
       "position": [-18, 3, -148],
-      "wander_radius": 10,
+      "patrol": [[-18, 3, -148], [-28, 3, -136], [-6, 3, -140]],
       "stay_min": [-65, -165],
       "stay_max": [75, -35]
     },
     {
       "enemy_id": "alpaca_01",
       "position": [8, 3, -138],
-      "wander_radius": 10,
+      "patrol": [[8, 3, -138], [-2, 3, -126], [20, 3, -130]],
       "stay_min": [-65, -165],
       "stay_max": [75, -35]
     },
     {
       "enemy_id": "alpaca_01",
       "position": [34, 3, -120],
-      "wander_radius": 10,
+      "patrol": [[34, 3, -120], [24, 3, -108], [46, 3, -112]],
       "stay_min": [-65, -165],
       "stay_max": [75, -35]
     },
     {
       "enemy_id": "alpaca_01",
       "position": [52, 3, -96],
-      "wander_radius": 10,
+      "patrol": [[52, 3, -96], [42, 3, -84], [64, 3, -88]],
       "stay_min": [-65, -165],
       "stay_max": [75, -35]
     },
     {
       "enemy_id": "alpaca_01",
       "position": [-8, 3, -86],
-      "wander_radius": 10,
+      "patrol": [[-8, 3, -86], [-18, 3, -74], [4, 3, -78]],
       "stay_min": [-65, -165],
       "stay_max": [75, -35]
     },
     {
       "enemy_id": "alpaca_01",
       "position": [22, 3, -64],
-      "wander_radius": 10,
+      "patrol": [[22, 3, -64], [12, 3, -52], [34, 3, -56]],
       "stay_min": [-65, -165],
       "stay_max": [75, -35]
     },
     {
       "enemy_id": "alpaca_01",
       "position": [-36, 3, -58],
-      "wander_radius": 10,
+      "patrol": [[-36, 3, -58], [-46, 3, -46], [-24, 3, -50]],
       "stay_min": [-65, -165],
       "stay_max": [75, -35]
     },

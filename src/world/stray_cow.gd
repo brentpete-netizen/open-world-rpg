@@ -11,6 +11,7 @@ var quest_id := ""
 var gravity_accel := 9.8
 var home := Vector3.ZERO
 var penned := false
+var _following := false
 
 var _visual: Node3D
 var _label: Label3D
@@ -58,8 +59,8 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	var player := get_tree().get_first_node_in_group("player") as Node3D
-	var following := _should_follow(player)
-	if following and player != null:
+	_update_follow(player)
+	if _following and player != null:
 		_move_toward(player.global_position)
 		_try_pen()
 	else:
@@ -72,13 +73,16 @@ func _physics_process(delta: float) -> void:
 		_visual.set_moving(moving, false)
 
 
-func _should_follow(player: Node3D) -> bool:
+func _update_follow(player: Node3D) -> void:
 	if player == null or follow_range_m <= 0.0 or item_id.is_empty():
-		return false
+		_following = false
+		return
 	var stats := player.get_node_or_null("PlayerStats")
 	if stats == null or stats.item_count(item_id) <= 0:
-		return false
-	return global_position.distance_to(player.global_position) <= follow_range_m
+		_following = false
+		return
+	if global_position.distance_to(player.global_position) <= follow_range_m:
+		_following = true
 
 
 func _move_toward(target: Vector3) -> void:
